@@ -18,6 +18,7 @@ hostname.
 | Beets | Internal | Music-library management | [`beets/default.nix`](../configurations/nixos/homestation/homelab/beets/default.nix) |
 | Beszel | Public `status.npham.de` | Host and container monitoring | [`beszel.nix`](../configurations/nixos/homestation/homelab/beszel.nix) |
 | BookOrbit | Public `lib.npham.de` | E-book library, reader, and Book Dock | [`bookorbit.nix`](../configurations/nixos/homestation/homelab/bookorbit.nix) |
+| Cockpit | Special Caddy host `cockpit.npham.de` (LAN only) | systemd web console: unit status, live journals, starting the backup pipeline | [`cockpit.nix`](../configurations/nixos/homestation/cockpit.nix) |
 | Ente | Public `2fa.npham.de`; Museum at `ente.npham.de` | Ente web application and Museum API | [`ente/default.nix`](../configurations/nixos/homestation/homelab/ente/default.nix) |
 | FreshRSS | Public `feed.npham.de` | Feed reader | [`freshrss.nix`](../configurations/nixos/homestation/homelab/freshrss.nix) |
 | Glance | Public `dash.npham.de` | Dashboard | [`glance/default.nix`](../configurations/nixos/homestation/homelab/glance/default.nix) |

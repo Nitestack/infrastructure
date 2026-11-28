@@ -64,7 +64,28 @@ The daily pipeline runs in this order:
 The pipeline is operator-visible through systemd. A failure in preparation,
 either AIO operation, either Restic check, or either OneDrive replication stage
 makes `restic-backups-local.service` fail. The native Restic service status and
-journal are the failure signal; there is no custom alerting layer.
+journal are the failure signal; there is no custom alerting layer yet.
+
+Both Restic units set `RESTIC_PROGRESS_FPS`, so `backup`, `check`, and `prune`
+write one status line every 30 seconds (percent, files, and bytes) to the
+journal. The Restic docs do not promise progress output for `copy`, so the
+offsite replication may stay silent until it finishes or fails.
+
+### Watch And Start Runs In Cockpit
+
+[Cockpit](../configurations/nixos/homestation/cockpit.nix) serves a systemd web
+console at `https://cockpit.npham.de`, LAN only behind Caddy like the other
+private services. Log in with the host account, then switch the session to
+administrative access (sudo) to start units.
+
+- **Status:** *Services* → `restic-backups-local.service` and
+  `restic-backups-offsite.service` show their state and the last run.
+  `restic-backups-local.timer` shows the next scheduled run.
+- **Progress:** the unit page shows the journal as it is written, including the
+  30-second Restic status lines.
+- **Run now:** *Start* on `restic-backups-local.service` runs the complete
+  pipeline. Do not start `restic-backups-offsite.service` directly; it depends
+  on the AIO pause owned by the local run.
 
 Inspect the latest run and its failure journal on `homestation`:
 
@@ -102,6 +123,21 @@ The offsite job requires a remote named exactly `onedrive`. It first runs
 `rclone lsd onedrive:`; on success, the local service continues with the remote
 Restic copy and check, then mirrors the AIO Borg repository. These steps are
 defined in [`backup.nix`](../configurations/nixos/homestation/backup.nix).
+
+rclone rotates the OneDrive refresh token and writes the new one back into its
+config. The job therefore uses a persistent live copy,
+`/var/lib/homestation-offsite/rclone.conf` (mode `0600`). The sops value is
+only the seed: the offsite prepare hook copies it there when the live file is
+missing, and never again afterwards. Earlier, the job used the sops-rendered
+file directly, and every switch or reboot restored the old token, which expires
+after about 90 days. That caused repeated `invalid_grant` failures.
+
+After replacing the sops value below, delete the live copy so the next run
+reseeds from the new value:
+
+```sh
+sudo rm -f /var/lib/homestation-offsite/rclone.conf
+```
 
 Run this from `~/infrastructure` on `homestation` when repairing the live host,
 or from a trusted administrator workstation for a first deployment. Use the
@@ -177,7 +213,8 @@ YAML literal block (`onedrive-rclone-config: |`, with each rclone line indented
 under it). Use the editor's file-insert function so the config is not emitted as
 shell output. The secret is rendered by
 [`sops.nix`](../configurations/nixos/homestation/sops.nix) as
-`/run/secrets/backup/onedrive-rclone-config` with mode `0400`; never put the
+`/run/secrets/backup/onedrive-rclone-config` with mode `0400` and seeds the
+live copy described above; never put the
 plaintext in Nix, the Nix store, or Git. After saving the encrypted file, remove
 the temporary config:
 
@@ -198,6 +235,7 @@ installation, activate the updated secret on `homestation`:
 
 ```sh
 sudo nixos-rebuild switch --flake .#homestation
+sudo rm -f /var/lib/homestation-offsite/rclone.conf
 ```
 
 For a first deployment, include the encrypted file before the initial

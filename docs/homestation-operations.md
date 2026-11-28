@@ -10,6 +10,12 @@ Each enabled `homelab.apps.<name>` entry becomes an Arion project and a systemd
 unit named `arion-<name>.service`. Underscores are normalized to hyphens. The
 generated containers log to journald. Caddy is a generated OCI container, while
 Cloudflare Tunnel, AdGuard Home, and Tailscale are native NixOS services.
+Cockpit is also native, because it must see the host's systemd units. It serves
+a web console for unit status, live journals, and starting units such as the
+backup pipeline (see
+[backup and recovery](homestation-backup-recovery.md#watch-and-start-runs-in-cockpit)).
+Like AdGuard Home, it is a hand-written Caddy host, `cockpit.npham.de`, LAN only.
+Its port `9090` accepts connections from Docker bridges (Caddy) only.
 
 Persistent app bind mounts normally live under `/var/lib/homelab/<app>/`.
 Named Docker volumes and deliberately absolute bind mounts are exceptions, so

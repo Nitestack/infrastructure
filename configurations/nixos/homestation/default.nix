@@ -23,6 +23,7 @@ in
     ./rendered-files.nix
     ./sops.nix
     ./backup.nix
+    ./cockpit.nix
     ./homelab/audiomuse-ai.nix
     ./homelab/adguard-home.nix
     ./homelab/adventure-log.nix

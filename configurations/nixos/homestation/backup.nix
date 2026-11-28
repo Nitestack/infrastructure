@@ -27,7 +27,17 @@ let
 
   localResticPassword = config.sops.secrets."backup/restic-password".path;
   offsiteResticPassword = config.sops.secrets."backup/offsite-restic-password".path;
-  oneDriveRcloneConfig = config.sops.secrets."backup/onedrive-rclone-config".path;
+  # sops-nix re-renders its secrets on every switch and reboot, but rclone rotates
+  # the OneDrive refresh token inside its config. The live config therefore
+  # persists in a state directory: it is seeded from sops once, then only rclone
+  # writes it. Re-rendering the sops copy would restore an aging token.
+  oneDriveRcloneConfigSeed = config.sops.secrets."backup/onedrive-rclone-config".path;
+  offsiteStateDirectory = "homestation-offsite";
+  oneDriveRcloneConfig = "/var/lib/${offsiteStateDirectory}/rclone.conf";
+
+  # Under systemd restic prints no progress unless asked; one status line every
+  # 30 seconds keeps runs observable in the journal without flooding it.
+  resticProgressFps = 1.0 / 30;
 
   localBackupRuntimeDirectory = "/run/restic-backups-local";
   localBackupStagingDirectory = "/mnt/backup/.local-backup-staging";
@@ -633,6 +643,7 @@ let
   offsitePrepareScript = pkgs.writeShellApplication {
     name = "homestation-offsite-prepare";
     runtimeInputs = [
+      pkgs.coreutils
       pkgs.docker
       pkgs.rclone
       pkgs.restic
@@ -644,6 +655,7 @@ let
       remote_repository=${escapeShellArg oneDriveResticRepository}
       remote_password_file=${escapeShellArg offsiteResticPassword}
       rclone_config=${escapeShellArg oneDriveRcloneConfig}
+      rclone_config_seed=${escapeShellArg oneDriveRcloneConfigSeed}
       remote_name=${escapeShellArg oneDriveRemote}
       aio_repository=${escapeShellArg nextcloudAioRepository}
       aio_pause_marker=${escapeShellArg aioPauseMarker}
@@ -652,6 +664,15 @@ let
         printf 'homestation offsite backup: %s\n' "$*" >&2
         exit 1
       }
+
+      # Seed only when absent: the live copy holds the newest rotated token.
+      if [[ ! -s "$rclone_config" ]]; then
+        if [[ ! -r "$rclone_config_seed" ]]; then
+          die "the OneDrive rclone seed config is unavailable"
+        fi
+        printf 'homestation offsite backup: seeding the persistent rclone config from sops\n' >&2
+        install -D -m 0600 -- "$rclone_config_seed" "$rclone_config"
+      fi
 
       if [[ ! -e "$aio_pause_marker" ]]; then
         die "AIO pause is not owned by the local backup run"
@@ -720,6 +741,7 @@ assert !offsiteResticPrune || offsiteRetentionReviewed;
       ];
       pruneOpts = retentionOptions;
       runCheck = true;
+      progressFps = resticProgressFps;
       timerConfig = {
         OnCalendar = "*-*-* 03:30:00";
         RandomizedDelaySec = "30m";
@@ -734,6 +756,7 @@ assert !offsiteResticPrune || offsiteRetentionReviewed;
       backupPrepareCommand = "${offsitePrepareScript}/bin/homestation-offsite-prepare";
       pruneOpts = optionals offsiteResticPrune retentionOptions;
       runCheck = true;
+      progressFps = resticProgressFps;
       timerConfig = null;
     };
   };
@@ -780,6 +803,9 @@ assert !offsiteResticPrune || offsiteRetentionReviewed;
     serviceConfig = {
       TimeoutStartSec = "24h";
       ExecStartPost = "${offsiteMirrorScript}/bin/homestation-offsite-mirror";
+      # Holds the persistent rclone config (see oneDriveRcloneConfig).
+      StateDirectory = offsiteStateDirectory;
+      StateDirectoryMode = "0700";
     };
   };
 }
