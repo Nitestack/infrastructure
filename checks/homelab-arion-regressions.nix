@@ -258,7 +258,14 @@ let
   adguardRewrites = caddyTransportConfig.config.services.adguardhome.settings.filtering.rewrites;
   removedDnsRecordsOption =
     !(lib.hasAttrByPath [ "homelab" "dns" "records" ] caddyTransportConfig.options);
-  cloudflareOpenTofuText = builtins.readFile ../opentofu/cloudflare/dns.tf;
+  cloudflareOpenTofuText = lib.concatStringsSep "\n" (
+    map builtins.readFile [
+      ../opentofu/cloudflare/main.tf
+      ../opentofu/cloudflare/zone-npham-de.tf
+      ../opentofu/cloudflare/zone-nhanph-am.tf
+      ../opentofu/cloudflare/modules/zone-baseline/main.tf
+    ]
+  );
   cloudflareOpenTofuReadme = builtins.readFile ../opentofu/cloudflare/README.md;
 in
 assert goodService.restart == "always";
@@ -292,13 +299,11 @@ assert
   ];
 assert removedDnsRecordsOption;
 assert !lib.hasInfix "https://localhost:443" cloudflareOpenTofuText;
-assert lib.hasInfix "content = \"\${local.tunnel_id}.cfargotunnel.com\"" cloudflareOpenTofuText;
-assert lib.hasInfix "resource \"cloudflare_zone_setting\" \"always_use_https\""
+assert lib.hasInfix "tunnel_target = \"\${local.tunnel_id}.cfargotunnel.com\""
   cloudflareOpenTofuText;
-assert lib.hasInfix "setting_id = \"always_use_https\"" cloudflareOpenTofuText;
-assert lib.hasInfix "value      = \"on\"" cloudflareOpenTofuText;
-assert lib.hasInfix "Cloudflare Tunnel ingress is not managed in OpenTofu."
-  cloudflareOpenTofuReadme;
+assert lib.hasInfix "always_use_https" cloudflareOpenTofuText;
+assert lib.hasInfix "\"on\"" cloudflareOpenTofuText;
+assert lib.hasInfix "Cloudflare Tunnel ingress is not managed here." cloudflareOpenTofuReadme;
 assert lib.hasInfix "modules/nixos/homelab/cloudflared.nix" cloudflareOpenTofuReadme;
 assert lib.hasInfix "http://127.0.0.1:<caddy.tunnelPort>" cloudflareOpenTofuReadme;
 assert lib.hasSuffix ":/srv/errors:ro" forbiddenMount;
