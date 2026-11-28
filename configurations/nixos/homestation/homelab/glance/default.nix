@@ -32,12 +32,10 @@ in
         FLOPPY_URL = appUrl cfg.apps.floppy;
         FRESHRSS_URL = appUrl cfg.apps.freshrss;
         GLANCE_URL = appUrl cfg.apps.glance;
-        # IMMICH_URL = appUrl cfg.apps.immich;
-        IMMICH_URL = "https://media.npham.de";
+        IMMICH_URL = appUrl cfg.apps.immich;
         IT_TOOLS_URL = appUrl cfg.apps.it-tools;
         NAVIDROME_URL = appUrl cfg.apps.navidrome;
-        # NEXTCLOUD_URL = appUrl cfg.apps.nextcloud;
-        NEXTCLOUD_URL = "https://cloud.npham.de";
+        NEXTCLOUD_URL = appUrl cfg.apps.nextcloud;
         PAPERLESS_URL = appUrl cfg.apps.paperless;
         POCKET_ID_URL = appUrl cfg.apps.pocket-id;
         PROWLARR_URL = appUrl cfg.apps.prowlarr;

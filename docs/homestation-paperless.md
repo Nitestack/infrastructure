@@ -1,6 +1,6 @@
 # Paperless-ngx on homestation
 
-Paperless-ngx is the household document archive at `https://docs.npham.de`.
+Paperless-ngx is the household document archive at `https://docs.nhanph.am`.
 The app stores documents in PostgreSQL and its `media` directory. OCR is local
 and configured for German, English, and Vietnamese; German is the search
 language. Vietnamese is installed as an extra OCR language at container start,
@@ -31,7 +31,7 @@ the switch and apply with the normal `nix-switch` workflow.
 
 ## First run and Pocket ID
 
-On the first deployment, `docs.npham.de` is private and regular Paperless login
+On the first deployment, `docs.nhanph.am` is private and regular Paperless login
 is available. Open the local HTTPS hostname and create a superuser with a
 recovery password. Keep those credentials: Paperless retains local
 authentication for the Django admin and API even when frontend login is later
@@ -40,7 +40,7 @@ disabled.
 Create a confidential OIDC client in Pocket ID:
 
 - Name: `Paperless`
-- Redirect URI: `https://docs.npham.de/accounts/oidc/pocketid/login/callback/`
+- Redirect URI: `https://docs.nhanph.am/accounts/oidc/pocketid/login/callback/`
 - PKCE enabled; restrict the client to your Pocket ID account.
 
 Add `oidc-client-id` and `oidc-client-secret` to `paperless.yaml`, set

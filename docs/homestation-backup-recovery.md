@@ -74,7 +74,7 @@ offsite replication may stay silent until it finishes or fails.
 ### Watch And Start Runs In Cockpit
 
 [Cockpit](../configurations/nixos/homestation/cockpit.nix) serves a systemd web
-console at `https://cockpit.npham.de`, LAN only behind Caddy like the other
+console at `https://cockpit.nhanph.am`, LAN only behind Caddy like the other
 private services. Log in with the host account, then switch the session to
 administrative access (sudo) to start units.
 

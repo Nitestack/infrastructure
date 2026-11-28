@@ -4,8 +4,8 @@ Manages Cloudflare-side DNS and zone settings for both zones:
 
 | Zone | Purpose | File |
 |---|---|---|
-| `npham.de` | Proton Mail, Vercel projects, homelab wildcard (`*` → tunnel) | `zone-npham-de.tf` |
-| `nhanph.am` | Future homelab and personal site; apex currently 302 → `npham.de`, `www` 301 → apex; no mail | `zone-nhanph-am.tf` |
+| `npham.de` | Proton Mail, Vercel projects; former homelab hosts `*.npham.de` 308 → `*.nhanph.am` | `zone-npham-de.tf` |
+| `nhanph.am` | Homelab wildcard (`*` → tunnel); apex 302 → `npham.de` until the personal site exists, `www` 301 → apex; no mail | `zone-nhanph-am.tf` |
 
 Every zone also gets `modules/zone-baseline`:
 
@@ -21,8 +21,8 @@ domain.
 
 Cloudflare Tunnel ingress is not managed here. The source of truth is NixOS:
 `modules/nixos/homelab/cloudflared.nix` generates wildcard ingress for
-`*.${homelab.domain}` to `http://127.0.0.1:<caddy.tunnelPort>`. Until
-`homelab.domain` is `nhanph.am`, `*.nhanph.am` reaches the tunnel and gets a 404.
+`*.${homelab.domain}` (`nhanph.am`) to `http://127.0.0.1:<caddy.tunnelPort>`.
+The `*.npham.de` record stays proxied only so the redirect rule can answer.
 
 ## API token
 

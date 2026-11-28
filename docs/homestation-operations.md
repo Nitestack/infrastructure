@@ -14,7 +14,7 @@ Cockpit is also native, because it must see the host's systemd units. It serves
 a web console for unit status, live journals, and starting units such as the
 backup pipeline (see
 [backup and recovery](homestation-backup-recovery.md#watch-and-start-runs-in-cockpit)).
-Like AdGuard Home, it is a hand-written Caddy host, `cockpit.npham.de`, LAN only.
+Like AdGuard Home, it is a hand-written Caddy host, `cockpit.nhanph.am`, LAN only.
 Its port `9090` accepts connections from Docker bridges (Caddy) only.
 
 Persistent app bind mounts normally live under `/var/lib/homelab/<app>/`.
@@ -63,7 +63,7 @@ tailscale status
 
 The public path is Cloudflare → Cloudflare Tunnel → Caddy's loopback tunnel
 listener → the exposed application container. Local DNS routes
-`*.npham.de` to the server LAN address, and Caddy terminates the local HTTPS
+`*.nhanph.am` to the server LAN address, and Caddy terminates the local HTTPS
 connection. A failure at the tunnel or Caddy layer can therefore affect many
 apps at once; begin there before restarting individual containers.
 

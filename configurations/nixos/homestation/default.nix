@@ -89,7 +89,7 @@ in
 
   homelab = {
     enable = true;
-    domain = "npham.de";
+    domain = "nhanph.am";
     lanAddress = "192.168.178.20";
     libraries.music = {
       path = "/var/lib/homelab/music";
