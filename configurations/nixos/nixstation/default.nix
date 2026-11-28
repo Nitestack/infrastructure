@@ -12,6 +12,15 @@ let
   inherit (config) meta;
 
   dp2Width = 1920;
+
+  # Ente Auth unlocks through the polkit action `com.ente.auth.unlock`. Nixpkgs
+  # keeps the policy inside the app assets, so expose it under share/polkit-1
+  # where NixOS' polkit reads installed actions.
+  enteAuthPolkitPolicy = pkgs.runCommand "ente-auth-polkit-policy" { } ''
+    install -Dm0644 \
+      ${pkgs.ente-auth}/app/ente-auth/data/flutter_assets/assets/polkit/com.ente.auth.policy \
+      $out/share/polkit-1/actions/com.ente.auth.policy
+  '';
 in
 {
   imports = [
@@ -82,6 +91,7 @@ in
     chatgpt
     endeavour
     ente-auth
+    enteAuthPolkitPolicy
     flacon
     karere
     kid3
