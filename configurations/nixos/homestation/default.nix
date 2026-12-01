@@ -130,11 +130,4 @@ in
     ghostty.terminfo
     intel-gpu-tools
   ];
-
-  users.users.${meta.username} = {
-    # Allowed SSH clients
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAE51+iQSvnNjWATieu+alWv351eNsQmF7jRXUvty/ZH nixstation"
-    ];
-  };
 }

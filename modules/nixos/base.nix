@@ -26,6 +26,14 @@ in
         "docker"
         "wheel"
       ];
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ0+BKbfkmqQWRQ8ptCy6qKa6M4m1kEZ7Fh35Ry1I5cG homestation"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAE51+iQSvnNjWATieu+alWv351eNsQmF7jRXUvty/ZH nixstation"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINqfwTlUnVgk7oLwIy5b9wFn1yShMOYU7eYXqnpK4VD0 wslstation"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO7L6GoOmhnNLml0F4i6kFFNSyWZ3uF1LeJ+MpDk22JT phonestation"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO6egS4kyK6TIE4+3nZUonv3BtDR9tnyCzMn9RO5Q3fJ winstation"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILXfvlV4sodQ/69iAmNiHBqv6ge6yTSjIhmvgedqQjoH ipadstation"
+      ];
     };
     defaultUserShell = pkgs.zsh;
   };
@@ -62,6 +70,17 @@ in
       };
     };
     fstrim.enable = true;
+    openssh = {
+      enable = true;
+      settings = {
+        PrintLastLog = false;
+        # Opinionated: forbid root login through SSH.
+        PermitRootLogin = "no";
+        # Opinionated: use keys only.
+        # Remove if you want to SSH using passwords
+        PasswordAuthentication = false;
+      };
+    };
   };
 
   # ── Localization ──────────────────────────────────────────────────────
