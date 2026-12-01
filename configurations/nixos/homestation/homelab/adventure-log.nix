@@ -16,7 +16,7 @@ in
 
     services.web = {
       enable = true;
-      image = "ghcr.io/seanmorley15/adventurelog-frontend:v0.13.1@sha256:cff6177bc30fcc2e96deb2c5dd4e626720e9bd20dea9d8d5f79e521c8ce1709c";
+      image = "ghcr.io/seanmorley15/adventurelog-frontend:v0.14.0@sha256:b4c06458c3ec4b3f1e441716163b8aab616c75928ab7bfcc66b85caa75f0a4e7";
       containerName = "adventurelog-frontend";
       port = 3000;
       dependsOn.server.condition = "service_started";
@@ -53,7 +53,7 @@ in
 
     services.server = {
       enable = true;
-      image = "ghcr.io/seanmorley15/adventurelog-backend:v0.13.1@sha256:01324c091da066333a2efb0f124a80dc2f0afcc87ffd79f948bf2436f9d0b1aa";
+      image = "ghcr.io/seanmorley15/adventurelog-backend:v0.14.0@sha256:23574a68f334daed02c9539cc8dad9219742f035b7a9067f0fa5acfa87db9d35";
       containerName = "adventurelog-backend";
       port = 80;
       dependsOn.db.condition = "service_started";
