@@ -16,6 +16,26 @@
         "type": "github"
       }
     },
+    "agent-playbook": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796165299,
+        "narHash": "sha256-HKNjdNS3xech8ki4jgq1wtAZB0TcRnSTfFD1WqYHJCo=",
+        "owner": "Nitestack",
+        "repo": "agent-playbook",
+        "rev": "bb7c6172a5735fc2fa8464dab192b4ca457921d3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Nitestack",
+        "repo": "agent-playbook",
+        "type": "github"
+      }
+    },
     "agent-skills": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -621,6 +641,7 @@
     "root": {
       "inputs": {
         "addy-agent-skills": "addy-agent-skills",
+        "agent-playbook": "agent-playbook",
         "agent-skills": "agent-skills",
         "aix": "aix",
         "apple-fonts": "apple-fonts",

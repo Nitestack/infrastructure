@@ -103,11 +103,10 @@ in
 {
   imports = [
     inputs.agent-skills.homeManagerModules.default
+    inputs.agent-playbook.homeManagerModules.default
 
     self.homeModules.opencode
   ];
-  # The CLI is installed from the Nix store, so its self-updater cannot
-  # replace it. Turn it off here, matching Claude Code's DISABLE_AUTOUPDATER.
   home.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "1";
   programs = {
     claude-code = {
@@ -160,6 +159,17 @@ in
       settings = {
         showFeedbackSurvey = false;
       };
+    };
+    agent-playbook = {
+      enable = true;
+      skills.agentSkills.enable = true;
+      hooks.claude.enable = true;
+      hooks.codex = {
+        enable = true;
+        # ~/.codex/hooks.json existed unmanaged and empty before.
+        force = true;
+      };
+      policy = import ./ai-hooks/playbook-policy.nix;
     };
     agent-skills = {
       enable = true;

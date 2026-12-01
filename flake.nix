@@ -82,6 +82,11 @@
       url = "github:mattpocock/skills";
       flake = false;
     };
+    # My own agent playbook: skills and the playbook-guard hook
+    agent-playbook = {
+      url = "github:Nitestack/agent-playbook";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # llm-agents.nix
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
