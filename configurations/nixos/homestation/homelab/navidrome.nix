@@ -29,7 +29,7 @@ in
 
     services.web = {
       enable = true;
-      image = "deluan/navidrome:0.64.2@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52";
+      image = "deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4";
       port = 4533;
       runtime.user = "${effectiveUid}:${toString userGid}";
 
