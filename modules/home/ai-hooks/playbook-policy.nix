@@ -1,3 +1,6 @@
+let
+  codex-profile = "codex";
+in
 {
   allow = [
     # Implementation, research and tests: Haiku 5.5 High.
@@ -22,22 +25,23 @@
     }
 
     # Hard tickets (persistence, crash/retry, concurrency, security, install
-    # and update): GPT-6.2 Sol High. The spawn role
-    # stays "implementation"; class = "hard" tells the orchestrator this is the
-    # hard-ticket implementer. The orchestrate skill decides which tickets
-    # count as hard.
+    # and update): Opus 5.5 Medium. class = "hard" tells the orchestrator this
+    # is the hard-ticket implementer (owner rule, 2026-12-05).
     {
       role = "implementation";
-      provider = "codex";
-      model = "gpt-6.2-sol";
-      effort = [ "high" ];
+      provider = "claudeAgent";
+      model = "claude-opus-5-5";
+      effort = [ "medium" ];
       class = "hard";
     }
+
+    # Codex models (GPT-6.2 Sol) only review and sit on councils; they never
+    # implement (owner rule, 2026-12-05).
 
     # Reviews: GPT-6.2 Sol Low
     {
       role = "review";
-      provider = "codex";
+      provider = codex-profile;
       model = "gpt-6.2-sol";
       effort = [ "low" ];
     }
@@ -47,7 +51,7 @@
     # At most one Opus at a time is a skill rule; the guard does not count.
     {
       role = "review";
-      provider = "codex";
+      provider = codex-profile;
       model = "gpt-6.2-sol";
       effort = [ "high" ];
     }

@@ -48,7 +48,7 @@
     # Linters
     ansible-lint
     eslint_d
-    hadolint
+    # hadolint
     markdownlint-cli2
     ruff
     selene
