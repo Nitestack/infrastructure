@@ -209,7 +209,7 @@ in
 
     services.gotenberg = {
       enable = true;
-      image = "docker.io/gotenberg/gotenberg:8.38";
+      image = "docker.io/gotenberg/gotenberg:8.40";
       command = [
         "gotenberg"
         "--chromium-disable-javascript=true"
