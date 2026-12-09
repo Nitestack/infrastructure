@@ -44,5 +44,6 @@ in
     easyeffects.enable = true;
     mpris-proxy.enable = true;
     nextcloud-client.enable = true;
+    tailscale-systray.enable = true;
   };
 }

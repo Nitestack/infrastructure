@@ -140,7 +140,10 @@ in
     nscd.enableNsncd = false;
     tailscale = {
       useRoutingFeatures = "client";
-      extraSetFlags = [ "--accept-routes" ];
+      extraSetFlags = [
+        "--accept-routes"
+        "--operator=${meta.username}"
+      ];
     };
     xserver = {
       enable = true;
