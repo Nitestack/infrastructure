@@ -858,11 +858,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1796570143,
-        "narHash": "sha256-P6+DgcrSs7HPwXqcZduGDfm7fEHDvUc4XYjHRjhKI00=",
+        "lastModified": 1796836737,
+        "narHash": "sha256-gT66RTFqt+O7R/QnBGW545OsO/xcqfGbKy1dAHVXJvY=",
         "owner": "get-aix",
         "repo": "aix-code",
-        "rev": "f47f75108b4cf3d0ad5837fddcc94dca90954e80",
+        "rev": "9bc048f1b24a870fbf1b6d9cd53e57986ea7be71",
         "type": "github"
       },
       "original": {
