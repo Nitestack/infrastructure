@@ -219,7 +219,7 @@ in
 
     services.tika = {
       enable = true;
-      image = "docker.io/apache/tika:3.3.1.0";
+      image = "docker.io/apache/tika:3.3.3.1";
     };
   };
 
