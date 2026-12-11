@@ -9,7 +9,7 @@
 
     services.couchdb = {
       enable = true;
-      image = "couchdb:3.5.2";
+      image = "couchdb:3.5.3";
       containerName = "obsidian-livesync";
       port = 5984;
 
