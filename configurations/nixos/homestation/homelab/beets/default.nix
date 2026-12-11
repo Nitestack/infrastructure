@@ -20,7 +20,7 @@ in
 
   homelab.apps.beets.services.main = {
     enable = true;
-    image = "linuxserver/beets:2.14.1@sha256:83c8d4ca229bca37714dd67b6c8bf3adfa7dc1763fc0c97de51bb84162dbe8d7";
+    image = "linuxserver/beets:2.14.1@sha256:eda7a1a41db7249c777c0972f783abf6446a42e26f2916a413cf4ae8baf9dabf";
 
     volumes = [
       {
