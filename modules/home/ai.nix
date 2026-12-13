@@ -90,7 +90,7 @@ let
     subdir = "skills";
   };
 
-  t3codePackage = inputs.t3code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-full.override {
+  aixCodePackage = inputs.aix-code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-full.override {
     enableClaude = true;
     enableCodex = true;
     enableOpencode = true;
@@ -111,6 +111,7 @@ in
   programs = {
     claude-code = {
       enable = true;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
       mutableSettings = true;
       settings = {
         attribution = {
@@ -130,6 +131,7 @@ in
     };
     codex = {
       enable = true;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
       mutableSettings = true;
       settings = {
         check_for_update_on_startup = false;
@@ -155,6 +157,7 @@ in
     };
     antigravity-cli = {
       enable = true;
+      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli;
       mutableSettings = true;
       settings = {
         showFeedbackSurvey = false;
@@ -195,7 +198,7 @@ in
     };
     t3code = {
       enable = true;
-      package = t3codePackage;
+      package = aixCodePackage;
     };
   };
 }

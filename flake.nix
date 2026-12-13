@@ -36,8 +36,11 @@
     agent-skills.url = "github:Kyure-A/agent-skills-nix";
     # aix
     aix.url = "github:get-aix/aix";
-    # T3 Code with native aix support
-    t3code.url = "github:get-aix/aix-code";
+    # aix Code
+    aix-code = {
+      url = "github:get-aix/aix-code";
+      inputs.llm-agents.follows = "llm-agents";
+    };
     # Apple Fonts
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
     # Catppuccin Bat Theme

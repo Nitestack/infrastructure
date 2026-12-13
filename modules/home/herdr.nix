@@ -2,18 +2,15 @@
 # │ Herdr                                                    │
 # ╰──────────────────────────────────────────────────────────╯
 {
-  flake,
   lib,
   pkgs,
   ...
 }:
 let
-  hc = flake.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-core;
-
   # Start the herdr-core server from a login zsh so Home Manager session
   # variables (e.g. NH_FLAKE) are loaded once. Panes inherit that environment.
   herdrCoreStart = pkgs.writeShellScript "herdr-core-start" ''
-    exec ${lib.getExe pkgs.zsh} -l -c 'exec ${lib.getExe hc} server start'
+    exec ${lib.getExe pkgs.zsh} -l -c 'exec ${lib.getExe' pkgs.herdr-core "hc"} server start'
   '';
 in
 {
@@ -45,7 +42,7 @@ in
     };
   };
 
-  home.packages = [ hc ];
+  home.packages = with pkgs; [ herdr-core ];
 
   systemd.user.services.herdr-core = {
     Service = {

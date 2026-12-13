@@ -2,14 +2,11 @@
 # │ Herdr App                                                │
 # ╰──────────────────────────────────────────────────────────╯
 {
-  flake,
   pkgs,
   lib,
   ...
 }:
 let
-  inherit (flake) inputs;
-
   prefixKey = "ctrl-a";
 
   # Prefix a set of keybindings with a modifier.
@@ -61,8 +58,8 @@ let
   };
 in
 {
-  home.packages = [
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.herdr-app
+  home.packages = with pkgs; [
+    herdr-desktop
   ];
 
   xdg.configFile = {
