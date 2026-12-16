@@ -95,6 +95,8 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Loom: the loom package and its services.loom NixOS module
+    loom.url = "github:Nitestack/loom";
     # Spicetify
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";

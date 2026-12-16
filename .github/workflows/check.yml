@@ -27,6 +27,10 @@ jobs:
               - "**/*.nix"
               - "flake.lock"
       - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3
+        with:
+          # Read-only token for the private flake input Nitestack/loom.
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.NIX_LOOM_READ_TOKEN }}
       - name: Check formatting
         run: nix fmt -- --check
       - name: Check flake evaluation

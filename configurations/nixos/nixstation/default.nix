@@ -29,6 +29,9 @@ in
     self.nixosModules.base
     self.nixosModules.bare-metal-only
     self.nixosModules.interactive-only
+    self.nixosModules.loom
+
+    ./loom.nix
 
     self.nixosModules.audio
     self.nixosModules.backlight

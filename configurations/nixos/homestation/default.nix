@@ -20,6 +20,7 @@ in
     self.nixosModules.base
     self.nixosModules.bare-metal-only
     self.nixosModules.homelab
+    self.nixosModules.loom
     ./rendered-files.nix
     ./sops.nix
     ./backup.nix
@@ -47,6 +48,7 @@ in
     ./homelab/vaultwarden.nix
     ./homelab/vikunja.nix
     ./homelab/wealthfolio.nix
+    ./loom.nix
     ./protonmail-bridge.nix
     ./tailscale.nix
   ];
