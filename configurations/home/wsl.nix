@@ -3,6 +3,7 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   flake,
+  lib,
   ...
 }:
 let
@@ -14,4 +15,8 @@ in
     self.homeModules.base
     self.homeModules.interactive-only
   ];
+  programs.git.signing = {
+    format = lib.mkForce "ssh";
+    key = lib.mkForce "~/.ssh/git_signing_ed25519.pub";
+  };
 }
