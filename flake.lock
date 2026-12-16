@@ -475,11 +475,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797423015,
-        "narHash": "sha256-31vhELTezU4LrZy5Ejps8nvQsK30IlLagapd5UmjF38=",
+        "lastModified": 1797436395,
+        "narHash": "sha256-uLm/riAoWPGurIeWdCfVgOk59nXUrhl+MuwrBwhx+7A=",
         "owner": "Nitestack",
         "repo": "loom",
-        "rev": "2d9e16030a5157191cad6f0f290a12f1faeed0a2",
+        "rev": "d181728e146f260109a03b8bf1861c35abfccdf8",
         "type": "github"
       },
       "original": {
