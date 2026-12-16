@@ -19,6 +19,9 @@ in
 
     self.nixosModules.base
     self.nixosModules.interactive-only
+    self.nixosModules.loom
+
+    ./loom.nix
   ];
   wsl = {
     enable = true;
