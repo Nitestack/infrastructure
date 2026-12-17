@@ -15,7 +15,7 @@ in
 
     services.web = {
       enable = true;
-      image = "pocketid/pocket-id:v2.19.3@sha256:189e03bb73bb86d7108fe81cbe2237c408cff2176b14cd7a39cc12a2ee8b2762";
+      image = "pocketid/pocket-id:v3.2.0@sha256:991ce5abd0f42214ae9f1d988860bcf86e3bdfec0abd9c6236fcba8e3719cba1";
       port = 1411;
 
       environment = {
