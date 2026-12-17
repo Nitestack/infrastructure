@@ -35,8 +35,8 @@ There is no in-place rollback from v3. Upstream guide:
    migration finishes. Check `journalctl -u arion-pocket-id.service` for
    duplicate e-mail addresses, which v3 reports as errors.
 4. After a successful start, remove `EMAIL_API_KEY_EXPIRATION_ENABLED` from
-   `pocket-id.nix`. v3 only reads it on the first start to carry the setting
-   into each user's preferences.
+   the app environment if it is still set. v3 only reads it on the first start
+   to carry the setting into each user's preferences.
 
 v3 refuses plain `http://` callback URLs except loopback. Check registered
 clients for `http://` callbacks before the upgrade.

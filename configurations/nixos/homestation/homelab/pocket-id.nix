@@ -28,9 +28,6 @@ in
         HOME_PAGE_URL = "/settings/apps";
         # v3 needs an explicit mail switch while UI_CONFIG_DISABLED is set.
         SMTP_ENABLED = "true";
-        # Removed in v3. Kept for the first v3 start so the migration carries
-        # the choice into each user's preferences; drop it after the upgrade.
-        EMAIL_API_KEY_EXPIRATION_ENABLED = "true";
       }
       // cfg.lib.smtpEnv {
         hostVar = "SMTP_HOST";
