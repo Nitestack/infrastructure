@@ -26,6 +26,10 @@ in
         EMAILS_VERIFIED = "true";
         ALLOW_USER_SIGNUPS = "disabled";
         HOME_PAGE_URL = "/settings/apps";
+        # v3 needs an explicit mail switch while UI_CONFIG_DISABLED is set.
+        SMTP_ENABLED = "true";
+        # Removed in v3. Kept for the first v3 start so the migration carries
+        # the choice into each user's preferences; drop it after the upgrade.
         EMAIL_API_KEY_EXPIRATION_ENABLED = "true";
       }
       // cfg.lib.smtpEnv {
@@ -46,11 +50,23 @@ in
         config.sops.templates."pocket-id.env".path
       ];
 
+      # v3 runs as 65532:65532 and no longer fixes ownership itself. Files
+      # written by v2 need a one-time `chown -R`; see docs/homestation-pocket-id.md.
       volumes = [
         {
           type = "bind";
           source = "data";
           target = "/app/data";
+          owner = "65532";
+          group = "65532";
+        }
+        {
+          # Regenerable: GeoLite database, default avatars, upgrade tool.
+          type = "bind";
+          source = "cache";
+          target = "/app/cache";
+          owner = "65532";
+          group = "65532";
         }
       ];
 

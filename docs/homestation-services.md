@@ -28,7 +28,7 @@ hostname.
 | Nextcloud AIO | Private `cloud.nhanph.am` | File collaboration and sync | [`nextcloud.nix`](../configurations/nixos/homestation/homelab/nextcloud.nix) |
 | Obsidian LiveSync | Public `obsidian.nhanph.am` | CouchDB endpoint for Obsidian sync | [`obsidian-livesync.nix`](../configurations/nixos/homestation/homelab/obsidian-livesync.nix) |
 | Paperless-ngx | Private `docs.nhanph.am` until Pocket ID setup; then public | Household document archive; optional Proton Mail intake through native Proton Bridge | [`paperless.nix`](../configurations/nixos/homestation/homelab/paperless.nix), [`protonmail-bridge.nix`](../configurations/nixos/homestation/protonmail-bridge.nix), [runbook](homestation-paperless.md) |
-| Pocket ID | Public `id.nhanph.am` | Identity provider | [`pocket-id.nix`](../configurations/nixos/homestation/homelab/pocket-id.nix) |
+| Pocket ID | Public `id.nhanph.am` | Identity provider | [`pocket-id.nix`](../configurations/nixos/homestation/homelab/pocket-id.nix), [runbook](homestation-pocket-id.md) |
 | Prowlarr | Public `index.nhanph.am` | Indexer management | [`prowlarr.nix`](../configurations/nixos/homestation/homelab/prowlarr.nix) |
 | RdtClient | Public `magnets.nhanph.am` | Download-client bridge | [`rdtclient.nix`](../configurations/nixos/homestation/homelab/rdtclient.nix) |
 | Shelfmark | Public `books.nhanph.am` | Book discovery and download workflow; delivers into BookOrbit's Book Dock | [`shelfmark.nix`](../configurations/nixos/homestation/homelab/shelfmark.nix) |
