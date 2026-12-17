@@ -6,20 +6,6 @@
       targetService = "audiomuse-ai-flask";
     };
 
-    services.redis = {
-      enable = true;
-      image = "redis:7-alpine";
-      containerName = "audiomuse-redis";
-      helpers.timezone = true;
-      volumes = [
-        {
-          type = "volume";
-          volume = "redis_data";
-          target = "/data";
-        }
-      ];
-    };
-
     services.postgres = {
       enable = true;
       image = "postgres:15-alpine";
@@ -41,7 +27,7 @@
 
     services.audiomuse-ai-flask = {
       enable = true;
-      image = "ghcr.io/neptunehub/audiomuse-ai:latest";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322";
       containerName = "audiomuse-ai-flask-app";
       port = 8000;
       helpers.timezone = true;
@@ -53,7 +39,6 @@
         POSTGRES_DB = "audiomusedb";
         POSTGRES_HOST = "postgres"; # Service name of the postgres container
         POSTGRES_PORT = "5432"; # Internal port - always 5432 inside the Docker network
-        REDIS_URL = "redis://redis:6379/0"; # Connects to the 'redis' service
         TEMP_DIR = "/app/temp_audio";
       };
       volumes = [
@@ -69,14 +54,13 @@
         }
       ];
       dependsOn = {
-        redis.condition = "service_started";
         postgres.condition = "service_started";
       };
     };
 
     services.audiomuse-ai-worker = {
       enable = true;
-      image = "ghcr.io/neptunehub/audiomuse-ai:latest";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322";
       containerName = "audiomuse-ai-worker-instance";
       helpers.timezone = true;
       environmentFiles = [ config.sops.templates."audiomuse-ai.env".path ];
@@ -87,7 +71,6 @@
         POSTGRES_DB = "audiomusedb";
         POSTGRES_HOST = "postgres"; # Service name of the postgres container
         POSTGRES_PORT = "5432"; # Internal port - always 5432 inside the Docker network
-        REDIS_URL = "redis://redis:6379/0"; # Connects to the 'redis' service
         TEMP_DIR = "/app/temp_audio";
       };
       volumes = [
@@ -103,7 +86,6 @@
         }
       ];
       dependsOn = {
-        redis.condition = "service_started";
         postgres.condition = "service_started";
       };
     };
