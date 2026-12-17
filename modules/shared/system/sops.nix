@@ -14,7 +14,6 @@ let
 
   aixProfiles = [
     "p"
-    "ae"
     "nim"
     "adp"
     "ac"
