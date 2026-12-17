@@ -19,3 +19,11 @@ Under the repo's **Settings > Dependencies** tab:
 - **Renovate > Automated PRs** — Enable.
 - **Renovate > Require config file** — Enable, so Renovate only runs because
   `renovate.json` is present, not on its own defaults.
+
+## Database and sidecar majors
+
+Renovate does not propose major updates for `postgres`, `redis`, `valkey`, or
+`gotenberg` images. These sidecars stay on the version each app's upstream
+compose file uses, and a Postgres major needs a dump and restore anyway. Bump
+them by hand when the app's upstream docs move. Minor and patch updates still
+arrive as PRs.

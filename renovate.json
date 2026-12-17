@@ -73,6 +73,18 @@
       "enabled": false
     },
     {
+      "description": "Database and sidecar majors follow each app's upstream compose; bump them manually",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "matchPackageNames": [
+        "/(^|/)postgres$/",
+        "/(^|/)redis$/",
+        "/(^|/)valkey$/",
+        "/(^|/)gotenberg$/"
+      ],
+      "enabled": false
+    },
+    {
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "/^ghcr\\.io/immich-app/immich-(server|machine-learning)$/"
