@@ -15,7 +15,7 @@ in
 
     services.web = {
       enable = true;
-      image = "linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef";
+      image = "linuxserver/prowlarr:3.1.0@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0";
       port = 9696;
 
       volumes = [
