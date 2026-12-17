@@ -18,7 +18,7 @@ in
     services.app = {
       enable = true;
       containerName = "bookorbit-app";
-      image = "ghcr.io/bookorbit/bookorbit:3.8.0@sha256:d318f7732f6f6330312e2c5f854f7899f858b54cc4b18a13cde1f43b5bea0515";
+      image = "ghcr.io/bookorbit/bookorbit:3.13.0@sha256:35efa51e56a50dc37df2d864da497395f3900cf8dd747ce8d8dc12e721b3d898";
       port = 3000;
       dependsOn.db.condition = "service_healthy";
 
