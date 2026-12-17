@@ -150,7 +150,7 @@ in
 
     services.db = {
       enable = true;
-      image = "docker.io/library/postgres:18-alpine";
+      image = "docker.io/library/postgres:19-alpine";
 
       environment = {
         POSTGRES_DB = "paperless";
