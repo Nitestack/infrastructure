@@ -16,7 +16,7 @@ in
 
     services.web = {
       enable = true;
-      image = "vikunja/vikunja:2.4.0";
+      image = "vikunja/vikunja:2.8.0";
       port = 3456;
 
       environment = {
