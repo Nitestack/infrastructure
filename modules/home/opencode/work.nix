@@ -1,5 +1,5 @@
 {
-  plugins = [ "opencode-models-discovery@1.10.0" ];
+  plugins = [ "opencode-models-discovery@2.4.2" ];
   experimental.quotaToast.enabled = false;
   warming = false;
 
