@@ -86,7 +86,7 @@ in
 
   xdg.configFile = {
     "opencode/cli.json".text = builtins.toJSON sharedSettings.cli;
-    "opencode/opencode-quota/quota-toast.json".text = builtins.toJSON (import ./quota.nix);
+    "opencode/opencode-quota/settings.jsonc".text = builtins.toJSON (import ./quota.nix);
   }
   // lib.optionalAttrs hasWorkProfile {
     "opencode-work/AGENTS.md".text = context;
