@@ -22,7 +22,7 @@
 
     services.postgres = {
       enable = true;
-      image = "postgres:15-alpine";
+      image = "postgres:19-alpine";
       containerName = "audiomuse-postgres";
       helpers.timezone = true;
       environmentFiles = [ config.sops.templates."audiomuse-ai.env".path ];
