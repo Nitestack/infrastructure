@@ -8,7 +8,7 @@
 
     services.redis = {
       enable = true;
-      image = "redis:7-alpine";
+      image = "redis:8-alpine";
       containerName = "audiomuse-redis";
       helpers.timezone = true;
       volumes = [
