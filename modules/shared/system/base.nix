@@ -57,7 +57,9 @@ in
 
     bind
     duf
+    k9s
     kubectl
+    kubeshark
     ncdu
     nmap
     openssl
