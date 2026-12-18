@@ -38,7 +38,7 @@ in
 
     services.web = {
       enable = true;
-      image = "ghcr.io/ente/web:latest@sha256:5292a1157c6e34fdcb8564a1bcb5331cd3a96ae20923e4cf79c00e8906ae50e5";
+      image = "ghcr.io/ente/web:latest@sha256:cf71ce7644bd8b401034fe14c61578cc6cf88ff6250974cc783053e2fb15a915";
       containerName = "ente-web";
       port = 3003;
 
