@@ -10,7 +10,7 @@
 
     services.web = {
       enable = true;
-      image = "rogerfar/rdtclient:2.0.143@sha256:68523637d09ec8a120bd272756d58b393448a656b5967bd45622c4891c65ff36";
+      image = "rogerfar/rdtclient:2.0.144@sha256:412d4bce6a92fbb1ece5696460b333bdb8e4adb4f25744dc4aedea9d5d24ef9d";
       port = 6500;
 
       helpers.userIds = true;
