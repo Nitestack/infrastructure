@@ -27,7 +27,7 @@
 
     services.audiomuse-ai-flask = {
       enable = true;
-      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.3@sha256:5e0a0fb254e6966799d2cac12aeb1e2a2122ab497946db4d7bfc5bc5517b5d47";
       containerName = "audiomuse-ai-flask-app";
       port = 8000;
       helpers.timezone = true;
@@ -60,7 +60,7 @@
 
     services.audiomuse-ai-worker = {
       enable = true;
-      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.3@sha256:5e0a0fb254e6966799d2cac12aeb1e2a2122ab497946db4d7bfc5bc5517b5d47";
       containerName = "audiomuse-ai-worker-instance";
       helpers.timezone = true;
       environmentFiles = [ config.sops.templates."audiomuse-ai.env".path ];
