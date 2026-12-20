@@ -43,20 +43,10 @@
     };
     # Apple Fonts
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
-    # Catppuccin Bat Theme
-    catppuccin-bat = {
-      url = "github:catppuccin/bat";
-      flake = false;
-    };
-    # Catppuccin Delta Theme
-    catppuccin-delta = {
-      url = "github:catppuccin/delta";
-      flake = false;
-    };
-    # Catppuccin Nushell Theme
-    catppuccin-nushell = {
-      url = "github:catppuccin/nushell";
-      flake = false;
+    # Catppuccin
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     # Flatpak
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";

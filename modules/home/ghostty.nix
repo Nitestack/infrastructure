@@ -6,13 +6,12 @@
   ...
 }:
 let
-  inherit (meta) font catppuccinFlavor;
+  inherit (meta) font;
 in
 {
   programs.ghostty = {
     enable = true;
     settings = {
-      theme = "Catppuccin ${catppuccinFlavor}";
       font-family = font.nerd.name;
       font-family-italic = "${font.nerd.name} Italic";
       font-size = 11;

@@ -5,7 +5,7 @@ return {
   ---@module "catppuccin"
   ---@type CatppuccinOptions
   opts = {
-    flavour = "mocha",
+    flavour = dofile(vim.fn.stdpath("config") .. "/catppuccin-flavor.lua"),
     term_colors = true,
     float = {
       solid = true,

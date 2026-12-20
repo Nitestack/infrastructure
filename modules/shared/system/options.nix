@@ -99,14 +99,38 @@ in
               };
             };
           };
-          catppuccinFlavor = mkOption {
-            type = lib.types.enum [
-              "Latte"
-              "Frappe"
-              "Macchiato"
-              "Mocha"
-            ];
-            description = "Catppuccin flavour, in the title case upstream themes use for display names. Lower-case it for package attrs and file names.";
+          catppuccin = mkOption {
+            description = "Catppuccin flavour and accent, in the lower-case form catppuccin/nix and package attrs use.";
+            type = submodule {
+              options = {
+                flavor = mkOption {
+                  type = lib.types.enum [
+                    "latte"
+                    "frappe"
+                    "macchiato"
+                    "mocha"
+                  ];
+                };
+                accent = mkOption {
+                  type = lib.types.enum [
+                    "blue"
+                    "flamingo"
+                    "green"
+                    "lavender"
+                    "maroon"
+                    "mauve"
+                    "peach"
+                    "pink"
+                    "red"
+                    "rosewater"
+                    "sapphire"
+                    "sky"
+                    "teal"
+                    "yellow"
+                  ];
+                };
+              };
+            };
           };
           gtkTheme = mkThemeOption;
           cursorTheme = mkOption {
@@ -122,7 +146,6 @@ in
             };
           };
           iconTheme = mkThemeOption;
-          kvantumTheme = mkThemeOption;
           monitors = mkOption {
             default = [ ];
             type = listOf (submodule {
@@ -172,14 +195,10 @@ in
         };
       };
     };
-    theme = mkOption {
-      inherit (pkgs.formats.json { }) type;
-    };
   };
   config = {
     meta = import ../../../meta.nix {
       inherit pkgs inputs;
     };
-    theme = lib.importJSON ../../../theme.json;
   };
 }

@@ -82,10 +82,10 @@ in
     package = null;
     inherit context;
     settings = mkSettings (import ./private.nix);
+    cli.theme.mode = if osConfig.meta.catppuccin.flavor == "latte" then "light" else "dark";
   };
 
   xdg.configFile = {
-    "opencode/cli.json".text = builtins.toJSON sharedSettings.cli;
     "opencode/opencode-quota/settings.jsonc".text = builtins.toJSON (import ./quota.nix);
   }
   // lib.optionalAttrs hasWorkProfile {

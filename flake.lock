@@ -82,11 +82,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797174183,
-        "narHash": "sha256-06U2Hu1MFj+FhM+2t/4PZjbjyBrLP/UZ4ckWwH2GEp4=",
+        "lastModified": 1797707045,
+        "narHash": "sha256-xe0RtVu6wu89nXNU2KNbjrcSHYIY0pz+S2XtJLmJL3g=",
         "owner": "get-aix",
         "repo": "aix-code",
-        "rev": "e4b0716c0ea8168b18bb4c850f81232b610ac122",
+        "rev": "7c6e060fbf340b9cfb82df43eafe1e2cd3d4bb4c",
         "type": "github"
       },
       "original": {
@@ -199,51 +199,23 @@
         "type": "github"
       }
     },
-    "catppuccin-bat": {
-      "flake": false,
+    "catppuccin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "lastModified": 1751237777,
-        "narHash": "sha256-lJapSgRVENTrbmpVyn+UQabC9fpV1G1e+CdlJ090uvg=",
+        "lastModified": 1797101413,
+        "narHash": "sha256-CoGbZF4Rl45NFd4RwRqWKV6umN0Ua4h/yDI7d9tCxew=",
         "owner": "catppuccin",
-        "repo": "bat",
-        "rev": "6810349b28055dce54076712fc05fc68da4b8ec0",
+        "repo": "nix",
+        "rev": "d2b653be78294630715f2a638485fceb24e392a6",
         "type": "github"
       },
       "original": {
         "owner": "catppuccin",
-        "repo": "bat",
-        "type": "github"
-      }
-    },
-    "catppuccin-delta": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1780528848,
-        "narHash": "sha256-lztkxX9O41YossvRzpR7tqxMhDNT1Efy2JvkCwtsiXQ=",
-        "owner": "catppuccin",
-        "repo": "delta",
-        "rev": "011516f5d14f66b771b3e716f29c77231e008c74",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "delta",
-        "type": "github"
-      }
-    },
-    "catppuccin-nushell": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1766570395,
-        "narHash": "sha256-124T2pCmwirl8eLAy3h1fDOQZJf//3KJ7GwIP+u6YQ4=",
-        "owner": "catppuccin",
-        "repo": "nushell",
-        "rev": "815dfc6ea61f2746ff27b54ef425cfeb7b51dda8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "catppuccin",
-        "repo": "nushell",
+        "repo": "nix",
         "type": "github"
       }
     },
@@ -703,9 +675,7 @@
         "aix-code": "aix-code",
         "apple-fonts": "apple-fonts",
         "arion": "arion",
-        "catppuccin-bat": "catppuccin-bat",
-        "catppuccin-delta": "catppuccin-delta",
-        "catppuccin-nushell": "catppuccin-nushell",
+        "catppuccin": "catppuccin",
         "emil-skills": "emil-skills",
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",

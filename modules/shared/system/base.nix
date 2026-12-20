@@ -11,7 +11,7 @@
 let
   inherit (flake) inputs;
   inherit (inputs) self;
-  inherit (config) meta theme;
+  inherit (config) meta;
 
   nix-flake-update = pkgs.writeShellApplication {
     name = "nix-flake-update";
@@ -76,7 +76,7 @@ in
   home-manager = {
     backupFileExtension = "backup";
     extraSpecialArgs = {
-      inherit meta theme;
+      inherit meta;
     };
   };
 

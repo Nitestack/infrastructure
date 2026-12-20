@@ -1,19 +1,20 @@
 # ╭──────────────────────────────────────────────────────────╮
-# │ bat                                                      │
+# │ Catppuccin                                               │
 # ╰──────────────────────────────────────────────────────────╯
 { flake, meta, ... }:
 let
   inherit (flake) inputs;
-  inherit (meta) catppuccinFlavor;
-  themeName = "Catppuccin ${catppuccinFlavor}";
 in
 {
-  programs.bat = {
+  imports = [
+    inputs.catppuccin.homeModules.catppuccin
+  ];
+  catppuccin = {
     enable = true;
-    config.theme = themeName;
-    themes.${themeName} = {
-      src = inputs.catppuccin-bat;
-      file = "themes/${themeName}.tmTheme";
-    };
+    autoEnable = true;
+    inherit (meta.catppuccin) flavor accent;
+    nvim.enable = false;
+    gtk.icon.enable = false;
+    anki.enable = false;
   };
 }

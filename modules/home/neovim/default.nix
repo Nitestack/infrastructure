@@ -1,7 +1,7 @@
 # ╭──────────────────────────────────────────────────────────╮
 # │ Neovim                                                   │
 # ╰──────────────────────────────────────────────────────────╯
-{ pkgs, ... }:
+{ pkgs, meta, ... }:
 {
   programs.neovim = {
     enable = true;
@@ -12,6 +12,7 @@
   };
   xdg.configFile = {
     "nvim/after".source = ./after;
+    "nvim/catppuccin-flavor.lua".text = ''return "${meta.catppuccin.flavor}"'';
     "nvim/lua".source = ./lua;
     "nvim/init.lua".source = ./init.lua;
   };

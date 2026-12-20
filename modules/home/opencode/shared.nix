@@ -19,6 +19,4 @@ in
     inherit resource;
     effect = "allow";
   }) externalDirectories;
-
-  cli.theme.name = "catppuccin";
 }

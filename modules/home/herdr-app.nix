@@ -4,6 +4,7 @@
 {
   pkgs,
   lib,
+  meta,
   ...
 }:
 let
@@ -66,7 +67,7 @@ in
     "herdr-app/settings.json".text = builtins.toJSON {
       font = "0xProto Nerd Font";
       terminal_line_height = 1.25;
-      theme = "catppuccin-mocha";
+      theme = "catppuccin-${meta.catppuccin.flavor}";
     };
     "herdr-app/keys.json".text = builtins.toJSON keys;
   };

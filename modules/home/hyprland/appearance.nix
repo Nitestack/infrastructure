@@ -1,11 +1,7 @@
 # ╭──────────────────────────────────────────────────────────╮
 # │ Appearance                                               │
 # ╰──────────────────────────────────────────────────────────╯
-{ theme, ... }:
-let
-  inherit (theme.variables) accentBgColor;
-  rgba = color: builtins.replaceStrings [ "#" ] [ "" ] "rgba(${color}ff)";
-in
+{ lib, ... }:
 {
   wayland.windowManager.hyprland.settings.config = {
     # General
@@ -15,7 +11,7 @@ in
 
       border_size = 2; # size of the border around windows
 
-      "col.active_border" = rgba accentBgColor; # border color for the active window
+      "col.active_border" = lib.generators.mkLuaInline "colors.accent"; # catppuccin/nix accent; `colors` comes from its Hyprland module
       "col.inactive_border" = "rgba(A58A8D30)"; # border color for inactive windows
     };
 

@@ -53,12 +53,12 @@
             {
               type = "git";
               style = "plain";
-              foreground = "yellow";
+              foreground = "green";
               foreground_templates = [
-                "{{ if or (.Working.Changed) (.Staging.Changed) }}#fab387{{ end }}"
+                "{{ if or (.Working.Changed) (.Staging.Changed) }}yellow{{ end }}"
                 "{{ if and (gt .Ahead 0) (gt .Behind 0) }}red{{ end }}"
-                "{{ if gt .Ahead 0 }}#cba6f7{{ end }}"
-                "{{ if gt .Behind 0 }}#cba6f7{{ end }}"
+                "{{ if gt .Ahead 0 }}magenta{{ end }}"
+                "{{ if gt .Behind 0 }}magenta{{ end }}"
               ];
               background = "transparent";
               properties = {

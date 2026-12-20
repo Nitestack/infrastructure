@@ -30,6 +30,3 @@ wsl -t NixOS
 wsl -d NixOS --user root exit
 wsl -t NixOS
 ```
-
-Use the [Windows Terminal instructions](../../../docs/windows-terminal-herdr.md)
-for keyboard integration changes; those are not fixed by a Nix rebuild alone.

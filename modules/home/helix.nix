@@ -6,7 +6,6 @@
     enable = true;
     package = pkgs.evil-helix;
     settings = {
-      theme = "catppuccin_mocha";
       editor = {
         line-number = "relative";
         cursorline = true;

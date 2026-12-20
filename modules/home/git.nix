@@ -4,13 +4,10 @@
 {
   lib,
   meta,
-  flake,
   ...
 }:
 let
-  inherit (meta) git catppuccinFlavor;
-  inherit (flake) inputs;
-  flavor = lib.toLower catppuccinFlavor;
+  inherit (meta) git;
 in
 {
   programs = {
@@ -47,16 +44,12 @@ in
         format = "openpgp";
         signByDefault = true;
       };
-      includes = [
-        { path = "${inputs.catppuccin-delta}/catppuccin.gitconfig"; }
-      ];
     };
     delta = {
       enable = true;
       enableGitIntegration = true;
       options = {
-        dark = catppuccinFlavor != "Latte";
-        features = "catppuccin-${flavor}";
+        dark = meta.catppuccin.flavor != "latte";
         line-numbers = true;
         navigate = true;
         side-by-side = true;

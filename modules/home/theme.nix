@@ -8,15 +8,11 @@ let
     cursorTheme
     gtkTheme
     iconTheme
-    kvantumTheme
     ;
 
 in
 {
   home = {
-    packages = [
-      kvantumTheme.package
-    ];
     pointerCursor = cursorTheme // {
       enable = true;
       gtk.enable = true;
@@ -45,12 +41,6 @@ in
     platformTheme.name = "qtct";
     style.name = "kvantum";
   };
-  xdg.configFile."Kvantum/kvantum.kvconfig".text = ''
-    [General]
-    theme=${kvantumTheme.name}
-  '';
-  xdg.configFile."Kvantum/${kvantumTheme.name}".source =
-    "${kvantumTheme.package}/share/Kvantum/${kvantumTheme.name}";
 
   fonts.fontconfig = {
     enable = true;

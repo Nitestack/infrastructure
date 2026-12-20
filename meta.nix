@@ -1,13 +1,11 @@
 { pkgs, inputs, ... }:
 let
-  # Title case matches how upstream Catppuccin themes spell their display
-  # names; `flavor` is the lower-case form used by package attrs, file names
-  # and config values.
-  catppuccinFlavor = "Mocha";
-  flavor = pkgs.lib.toLower catppuccinFlavor;
-  # magnetic-catppuccin-gtk only distinguishes light from dark, so every dark
-  # flavour maps onto the same GTK theme.
-  gtkShade = if catppuccinFlavor == "Latte" then "Light" else "Dark";
+  flavor = "mocha";
+  accent = "blue";
+  catppuccin = {
+    inherit flavor accent;
+  };
+  gtkShade = if flavor == "latte" then "Light" else "Dark";
 in
 {
   # User Info
@@ -43,31 +41,25 @@ in
     };
   };
   # Themes
-  inherit catppuccinFlavor;
+  inherit catppuccin;
   gtkTheme = {
-    name = "Catppuccin-GTK-Blue-${gtkShade}-Compact";
+    name = "Catppuccin-GTK-${pkgs.lib.toSentenceCase accent}-${gtkShade}-Compact";
     package = pkgs.magnetic-catppuccin-gtk.override {
-      accent = [ "blue" ];
+      accent = [ accent ];
       shade = pkgs.lib.toLower gtkShade;
       size = "compact";
       tweaks = [ "macos" ];
     };
   };
   cursorTheme = {
-    name = "catppuccin-${flavor}-blue-cursors";
-    package = pkgs.catppuccin-cursors."${flavor}Blue";
+    name = "catppuccin-${flavor}-${accent}-cursors";
+    package = pkgs.catppuccin-cursors."${flavor}${pkgs.lib.toSentenceCase accent}";
     size = 24;
   };
   iconTheme = {
     name = "WhiteSur";
     package = pkgs.whitesur-icon-theme.override {
       boldPanelIcons = true;
-    };
-  };
-  kvantumTheme = {
-    name = "catppuccin-${flavor}-blue";
-    package = pkgs.catppuccin-kvantum.override {
-      variant = flavor;
     };
   };
 }
