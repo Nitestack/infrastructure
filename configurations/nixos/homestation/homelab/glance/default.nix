@@ -30,6 +30,7 @@ in
         BOOKORBIT_URL = appUrl cfg.apps.bookorbit;
         ENTE_AUTH_URL = appUrl cfg.apps.ente;
         FLOPPY_URL = appUrl cfg.apps.floppy;
+        FORGEJO_URL = appUrl cfg.apps.forgejo;
         FRESHRSS_URL = appUrl cfg.apps.freshrss;
         GLANCE_URL = appUrl cfg.apps.glance;
         HOME_ASSISTANT_URL = appUrl cfg.apps.home-assistant;

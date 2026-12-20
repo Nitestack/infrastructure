@@ -37,6 +37,7 @@ hostname.
 | Vikunja | Public `tasks.nhanph.am` | Task management | [`vikunja.nix`](../configurations/nixos/homestation/homelab/vikunja.nix) |
 | Wealthfolio | Public `wealth.nhanph.am` | Portfolio tracking | [`wealthfolio.nix`](../configurations/nixos/homestation/homelab/wealthfolio.nix) |
 | Floppy | Public `track.nhanph.am` | Media tracking | [`floppy.nix`](../configurations/nixos/homestation/homelab/floppy.nix) |
+| Forgejo | Public `git.nhanph.am` | Git forge (Actions disabled; Pocket ID SSO, Git over SSH on port 2222) | [`forgejo.nix`](../configurations/nixos/homestation/homelab/forgejo.nix), [runbook](homestation-forgejo.md) |
 
 Glance also links to `backup.nhanph.am`, but no corresponding homelab app is
 declared in this repository. Its ownership and operation are therefore outside
@@ -59,6 +60,11 @@ saved download settings, update **Settings → Downloads → Destination** to
 `/bookorbit-bookdock`; its saved settings can override environment defaults.
 Update Shelfmark's library link to BookOrbit as well if an older URL remains
 saved there.
+
+Forgejo runs at `git.nhanph.am` with Forgejo Actions disabled, Pocket ID OIDC
+SSO, and built-in Git over SSH on port `2222`; see the
+[Forgejo runbook](homestation-forgejo.md) for the one-time OIDC registration
+and key setup.
 
 Home Assistant runs at `home.nhanph.am` in host network mode (`network_mode: host`)
 for LAN auto-discovery behind Caddy and Cloudflare Tunnel. `/config/configuration.yaml`

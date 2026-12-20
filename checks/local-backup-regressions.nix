@@ -14,6 +14,7 @@ let
     "audiomuse-ai/db-password"
     "bookorbit/db-password"
     "ente/db-password"
+    "forgejo/db-password"
     "immich/db-password"
     "paperless/db-password"
   ];
@@ -78,6 +79,7 @@ let
     "wealthfolio-data"
     "floppy-db"
     "floppy-backups"
+    "forgejo-data"
     "home-assistant-config"
   ];
 in
@@ -117,6 +119,8 @@ assert builtins.all (
 ) stableStageNames;
 assert lib.hasInfix "bookorbit-db" localPrepareScript;
 assert lib.hasInfix "postgres/bookorbit.sql.gz" localPrepareScript;
+assert lib.hasInfix "forgejo-db" localPrepareScript;
+assert lib.hasInfix "postgres/forgejo.sql.gz" localPrepareScript;
 assert lib.hasInfix "paperless-db" localPrepareScript;
 assert lib.hasInfix "postgres/paperless.sql.gz" localPrepareScript;
 assert !lib.hasInfix "/sources/source-" localPrepareScript;

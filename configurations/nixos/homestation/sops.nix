@@ -20,6 +20,7 @@ let
   bookOrbitSecretsFile = self + /secrets/hosts/homestation/bookorbit.yaml;
   enteSecretsFile = self + /secrets/hosts/homestation/ente.yaml;
   floppySecretsFile = self + /secrets/hosts/homestation/floppy.yaml;
+  forgejoSecretsFile = self + /secrets/hosts/homestation/forgejo.yaml;
   glanceSecretsFile = self + /secrets/hosts/homestation/glance.yaml;
   homeAssistantSecretsFile = self + /secrets/hosts/homestation/home-assistant.yaml;
   immichSecretsFile = self + /secrets/hosts/homestation/immich.yaml;
@@ -206,6 +207,16 @@ in
       secrets."floppy/oidc-client-secret" = {
         sopsFile = floppySecretsFile;
         key = "oidc-client-secret";
+        mode = "0400";
+      };
+      secrets."forgejo/db-password" = {
+        sopsFile = forgejoSecretsFile;
+        key = "db-password";
+        mode = "0400";
+      };
+      secrets."forgejo/secret-key" = {
+        sopsFile = forgejoSecretsFile;
+        key = "secret-key";
         mode = "0400";
       };
       secrets."shelfmark/prowlarr-api-key" = {
@@ -439,6 +450,20 @@ in
           }","secret":"${
             config.sops.placeholder."floppy/oidc-client-secret"
           }","settings":{"server_url":"${appUrl cfg.apps.pocket-id}/.well-known/openid-configuration"}}]}}
+        '';
+        mode = "0400";
+      };
+      templates."forgejo-db.env" = {
+        content = ''
+          POSTGRES_PASSWORD=${config.sops.placeholder."forgejo/db-password"}
+        '';
+        mode = "0400";
+      };
+      templates."forgejo-web.env" = {
+        content = ''
+          FORGEJO__database__PASSWD=${config.sops.placeholder."forgejo/db-password"}
+          FORGEJO__security__SECRET_KEY=${config.sops.placeholder."forgejo/secret-key"}
+          FORGEJO__mailer__PASSWD=${config.sops.placeholder."smtp/password"}
         '';
         mode = "0400";
       };

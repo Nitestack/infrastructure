@@ -471,6 +471,7 @@ directories:
 | AudioMuse-AI | `audiomuse-postgres` | `audiomusedb` | `audiomuse` | `POSTGRES_PASSWORD` | `/run/secrets/audiomuse-ai/db-password` |
 | BookOrbit | `bookorbit-db` | `bookorbit` | `bookorbit` | `POSTGRES_PASSWORD` | `/run/secrets/bookorbit/db-password` |
 | Ente | `ente-postgres` | `ente_db` | `pguser` | `POSTGRES_PASSWORD` | `/run/secrets/ente/db-password` |
+| Forgejo | `forgejo-db` | `forgejo` | `forgejo` | `POSTGRES_PASSWORD` | `/run/secrets/forgejo/db-password` |
 | Immich | `immich_postgres` | `immich` | `postgres` | `DB_PASSWORD` | `/run/secrets/immich/db-password` |
 | Paperless-ngx | `paperless-db` | `paperless` | `paperless` | `POSTGRES_PASSWORD` | `/run/secrets/paperless/db-password` |
 
@@ -578,6 +579,7 @@ as described above.
 | Wealthfolio data | `wealthfolio-data` | `/var/lib/homelab/wealthfolio/data` | `arion-wealthfolio.service` |
 | Floppy database | `floppy-db` | `/var/lib/homelab/floppy/db` | `arion-floppy.service` |
 | Floppy backups | `floppy-backups` | `/var/lib/homelab/floppy/backups` | `arion-floppy.service` |
+| Forgejo data | `forgejo-data` | `/var/lib/homelab/forgejo/data` | `arion-forgejo.service` |
 | Home Assistant config | `home-assistant-config` | `/var/lib/homelab/home-assistant/config` | `arion-home-assistant.service` |
 | Paperless data | `paperless-data` | `/var/lib/homelab/paperless/data` | `arion-paperless.service` |
 | Paperless media and documents | `paperless-media` | `/var/lib/homelab/paperless/media` | `arion-paperless.service` |

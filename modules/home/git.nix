@@ -66,6 +66,10 @@ in
       enable = true;
       enableDefaultConfig = false;
       settings = {
+        "git.nhanph.am" = lib.hm.dag.entryBefore [ "*" ] {
+          User = "git";
+          Port = 2222;
+        };
         "*" = {
           AddKeysToAgent = "yes";
           Compression = false;

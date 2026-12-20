@@ -163,6 +163,11 @@ let
       stageName = "floppy-backups";
     }
     {
+      path = "${dataDir}/forgejo/data";
+      service = "arion-forgejo.service";
+      stageName = "forgejo-data";
+    }
+    {
       path = "${dataDir}/home-assistant/config";
       service = "arion-home-assistant.service";
       stageName = "home-assistant-config";
@@ -210,6 +215,13 @@ let
       passwordFile = config.sops.secrets."ente/db-password".path;
       outputName = "postgres/ente.sql.gz";
       user = "pguser";
+    }
+    {
+      container = "forgejo-db";
+      database = "forgejo";
+      passwordFile = config.sops.secrets."forgejo/db-password".path;
+      outputName = "postgres/forgejo.sql.gz";
+      user = "forgejo";
     }
     {
       container = "immich_postgres";

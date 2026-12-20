@@ -33,6 +33,7 @@ in
     ./homelab/bookorbit.nix
     ./homelab/ente
     ./homelab/floppy.nix
+    ./homelab/forgejo.nix
     ./homelab/freshrss.nix
     ./homelab/glance
     ./homelab/home-assistant.nix

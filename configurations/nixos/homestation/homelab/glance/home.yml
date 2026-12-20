@@ -55,6 +55,9 @@
                 - title: Floppy
                   url: https://github.com/dannyvfilms/Floppy/wiki
                   icon: https://raw.githubusercontent.com/dannyvfilms/Floppy/latest/docs/brand/floppy-logo-white.png
+                - title: Forgejo
+                  url: https://forgejo.org/docs/latest/
+                  icon: di:forgejo
                 - title: Glance
                   url: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
                   icon: di:glance
@@ -220,6 +223,15 @@
             floppy-redis:
               name: Redis
               parent: floppy
+            forgejo-web:
+              name: Forgejo
+              icon: di:forgejo
+              url: ${FORGEJO_URL}
+              description: Git Forge
+              id: forgejo
+            forgejo-db:
+              name: PostgreSQL
+              parent: forgejo
             glance:
               name: Glance
               icon: di:glance
@@ -373,7 +385,7 @@
           token: ${secret:glance_github_api_token}
           show-source-icon: true
           collapse-after: -1
-          limit: 26
+          limit: 27
           repositories:
             - NeptuneHub/AudioMuse-AI
             - AdguardTeam/AdGuardHome
@@ -386,6 +398,7 @@
             - ente-io/ente
             - FlareSolverr/FlareSolverr
             - FreshRSS/FreshRSS
+            - codeberg:forgejo/forgejo
             - glanceapp/glance
             - home-assistant/core
             - immich-app/immich
