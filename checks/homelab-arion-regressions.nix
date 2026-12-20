@@ -237,10 +237,39 @@ let
             port = 9090;
           };
         };
+        apps.demo_host = {
+          expose = {
+            mode = "public";
+            host = "hostapp";
+          };
+          services.web = {
+            enable = true;
+            image = "demo:latest";
+            port = 8123;
+            privileges.networkMode = "host";
+          };
+        };
       };
       services.adguardhome.enable = true;
     }
   ];
+  hostAndNetworksEval = builtins.tryEval (
+    (mkSystem [
+      {
+        homelab = {
+          enable = true;
+          domain = "example.test";
+          lanAddress = "127.0.0.1";
+          apps.demo.services.web = {
+            enable = true;
+            image = "demo:latest";
+            privileges.networkMode = "host";
+            networks = [ "extra" ];
+          };
+        };
+      }
+    ]).config.system.build.toplevel.drvPath
+  );
   goodProject = goodConfig.config.virtualisation.arion.projects.demo;
   goodService = goodProject.settings.services.web.service;
   goodComposeService = goodProject.settings.out.dockerComposeYamlAttrs.services.web;
@@ -248,6 +277,10 @@ let
   goodNetworkService = goodConfig.config.systemd.services.container-edge-network or null;
   caddyVolumes = caddyTransportConfig.config.virtualisation.oci-containers.containers."caddy".volumes;
   caddyPorts = caddyTransportConfig.config.virtualisation.oci-containers.containers."caddy".ports;
+  caddyGlobalConfig = caddyTransportConfig.config.homelab.caddy.globalConfig;
+  caddyfilePath = builtins.head (lib.splitString ":" (builtins.elemAt caddyVolumes 0));
+  demoHostProject = caddyTransportConfig.config.virtualisation.arion.projects."demo-host";
+  demoHostComposeService = demoHostProject.settings.out.dockerComposeYamlAttrs.services.web;
   forbiddenMount = builtins.elemAt caddyVolumes 1;
   caddyServiceName =
     caddyTransportConfig.config.virtualisation.oci-containers.containers."caddy".serviceName;
@@ -283,6 +316,14 @@ assert !missingLanAddressEval.success;
 assert !globalLoggingOverrideEval.success;
 assert !duplicateProjectNamesEval.success;
 assert !duplicateServiceNamesEval.success;
+assert !hostAndNetworksEval.success;
+assert !(demoHostComposeService ? networks);
+assert !(demoHostComposeService ? expose);
+assert demoHostComposeService.network_mode == "host";
+assert builtins.attrNames demoHostProject.settings.networks == [ "default" ];
+assert !(demoHostProject.settings.networks ? edge);
+assert lib.hasInfix "servers :8080" caddyGlobalConfig;
+assert lib.hasInfix "trusted_proxies static private_ranges" caddyGlobalConfig;
 assert cloudflaredIngress."*.example.test".service == "http://127.0.0.1:8080";
 assert cloudflaredIngress."example.test".service == "http://127.0.0.1:8080";
 assert cloudflaredIngress."*.example.test".originRequest.noTLSVerify == null;
@@ -308,5 +349,8 @@ assert lib.hasInfix "modules/nixos/homelab/cloudflared.nix" cloudflareOpenTofuRe
 assert lib.hasInfix "http://127.0.0.1:<caddy.tunnelPort>" cloudflareOpenTofuReadme;
 assert lib.hasSuffix ":/srv/errors:ro" forbiddenMount;
 pkgs.runCommand "homelab-arion-regressions" { } ''
+  grep -Fq 'reverse_proxy 127.0.0.1:8123' ${caddyfilePath}
+  grep -Fq 'servers :8080' ${caddyfilePath}
+  grep -Fq 'trusted_proxies static private_ranges' ${caddyfilePath}
   touch "$out"
 ''

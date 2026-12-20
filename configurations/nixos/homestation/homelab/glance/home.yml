@@ -58,6 +58,9 @@
                 - title: Glance
                   url: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
                   icon: di:glance
+                - title: Home Assistant
+                  url: https://www.home-assistant.io/docs
+                  icon: di:home-assistant
                 - title: Immich
                   url: https://immich.app/docs
                   icon: di:immich
@@ -222,6 +225,11 @@
               icon: di:glance
               url: ${GLANCE_URL}
               description: Dashboard
+            home-assistant:
+              name: Home Assistant
+              icon: di:home-assistant
+              url: ${HOME_ASSISTANT_URL}
+              description: Smart Home
             immich_server:
               name: Immich
               icon: di:immich
@@ -365,7 +373,7 @@
           token: ${secret:glance_github_api_token}
           show-source-icon: true
           collapse-after: -1
-          limit: 24
+          limit: 26
           repositories:
             - NeptuneHub/AudioMuse-AI
             - AdguardTeam/AdGuardHome
@@ -379,6 +387,7 @@
             - FlareSolverr/FlareSolverr
             - FreshRSS/FreshRSS
             - glanceapp/glance
+            - home-assistant/core
             - immich-app/immich
             - CorentinTh/it-tools
             - navidrome/navidrome

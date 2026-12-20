@@ -104,7 +104,7 @@ added only when some public app explicitly resolves to the apex, for example
 | `caddy.openFirewall` | bool | `true` | Open the firewall for the externally bound Caddy ports |
 | `caddy.environment` | attrs of string | `{}` | Environment variables for the Caddy container |
 | `caddy.environmentFiles` | list of path | `[]` | Environment files for the Caddy container; the homestation host supplies its sops-rendered `caddy.env` file |
-| `caddy.globalConfig` | lines | `""` | Raw global Caddy config prepended before generated hosts; the enabled module supplies the Cloudflare DNS-01 block by default |
+| `caddy.globalConfig` | lines | `""` | Raw global Caddy config prepended before generated hosts; the enabled module supplies the Cloudflare DNS-01 block and `servers :<caddy.tunnelPort> { trusted_proxies static private_ranges }` by default |
 | `caddy.extraHosts` | lines | `""` | Extra hand-written Caddy host handling that should live next to the generated app hosts; LAN-only (HTTPS entry point) |
 | `caddy.publicExtraHosts` | lines | `""` | Like `extraHosts`, but also served on the HTTP block that the Cloudflare Tunnel forwards to, so the host is reachable from outside the LAN. Only for hosts meant to be public |
 | `caddy.extraVolumes` | list of string | `[]` | Extra bind mounts or named-volume mounts for the Caddy container |
@@ -112,7 +112,11 @@ added only when some public app explicitly resolves to the apex, for example
 By default, `modules/nixos/homelab/caddy.nix` configures HTTPS via
 Cloudflare DNS-01 (`acme_dns cloudflare`). That means certificates are issued
 through DNS API access rather than public HTTP reachability, so generated hosts
-can work for LAN, Tailnet, and Tunnel access without changing the app API.
+can work for LAN, Tailnet, and Tunnel access without changing the app API. The
+default `globalConfig` also enables `trusted_proxies static private_ranges`
+exclusively on the loopback-bound `:<caddy.tunnelPort>` listener so Cloudflare
+Tunnel preserves real client `X-Forwarded-For` and `X-Forwarded-Proto: https`
+headers when forwarding to upstream apps.
 
 The generated Caddy config uses separate listeners:
 
@@ -177,6 +181,7 @@ activation, not recursively on existing contents underneath it.
 - `mode = "private"` means the app gets local ingress but is not published through Cloudflare Tunnel.
 - `mode = "public"` means the app gets both local ingress and Cloudflare Tunnel ingress.
 - `targetService` should name a member of `services`. If the app has exactly one enabled service, the module uses it automatically.
+- When an exposed target service uses `privileges.networkMode = "host"` (without `expose.targetUpstream`), the service is not attached to Docker `networks` or `ingressNetwork`, omits Compose `expose`, and Caddy reverse-proxies to `<lanAddress>:<port>`. Host firewall rules must explicitly allow Docker bridges (`br-*`) to reach that host port (for example `iifname "br-*" tcp dport <port> accept`).
 - `caddyDirectives` is the small escape hatch for per-app Caddy tweaks such as extra headers or transport settings.
 
 **Host resolution:** A plain label expands to `<host>.<domain>`. If `host`
@@ -286,6 +291,12 @@ For other runtime options (`working_dir`, `tmpfs`, `tty`, `init`,
 For other privilege options (`dns`, `extra_hosts`, `sysctls`, etc.), use
 `extraServiceConfig`.
 
+When `privileges.networkMode` is set (for example `"host"`), the service cannot
+declare `networks`, is excluded from `ingressNetwork` and Compose `expose`, and—if
+exposed without `expose.targetUpstream`—requires `networkMode = "host"` so Caddy
+can proxy to `<lanAddress>:<port>` (assuming Docker bridge traffic to `<port>` is
+permitted by the host firewall).
+
 ### Inter-service Networking
 
 Services within the same app can talk to each other on the default internal app
@@ -386,6 +397,8 @@ At evaluation time, `validation.nix` adds runtime assertions:
 - Exposed apps must resolve `expose.targetService`; when the app has exactly one enabled service, that service is auto-derived
 - The exposed target service must define a `port`
 - `expose.targetService` must reference an enabled service in the same app
+- Exposed target services with a non-`null`, non-`"host"` `privileges.networkMode` require `expose.targetUpstream`
+- `services.<name>.privileges.networkMode` and `services.<name>.networks` cannot both be set
 - `expose.mode = "public"` requires `cloudflared.enable` and `cloudflared.tunnelId`
 - `services.<name>.dependsOn` may only reference enabled services in the same app
 - `services.<name>.volumes` with `type = "bind"` must set `source`

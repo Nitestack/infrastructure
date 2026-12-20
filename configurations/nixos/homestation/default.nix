@@ -35,6 +35,7 @@ in
     ./homelab/floppy.nix
     ./homelab/freshrss.nix
     ./homelab/glance
+    ./homelab/home-assistant.nix
     ./homelab/immich.nix
     ./homelab/it-tools.nix
     ./homelab/navidrome.nix

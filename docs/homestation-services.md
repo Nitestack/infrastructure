@@ -22,6 +22,7 @@ hostname.
 | Ente | Public `2fa.nhanph.am`; Museum at `ente.nhanph.am` | Ente web application and Museum API | [`ente/default.nix`](../configurations/nixos/homestation/homelab/ente/default.nix) |
 | FreshRSS | Public `feed.nhanph.am` | Feed reader | [`freshrss.nix`](../configurations/nixos/homestation/homelab/freshrss.nix) |
 | Glance | Public `dash.nhanph.am` | Dashboard | [`glance/default.nix`](../configurations/nixos/homestation/homelab/glance/default.nix) |
+| Home Assistant | Public `home.nhanph.am` | Smart home automation (host network) | [`home-assistant.nix`](../configurations/nixos/homestation/homelab/home-assistant.nix), [runbook](homestation-home-assistant.md) |
 | Immich | Public `media.nhanph.am` | Photo and video management | [`immich.nix`](../configurations/nixos/homestation/homelab/immich.nix) |
 | IT-Tools | Public `it.nhanph.am` | Browser-based technical utilities | [`it-tools.nix`](../configurations/nixos/homestation/homelab/it-tools.nix) |
 | Navidrome | Public `music.nhanph.am` | Music streaming | [`navidrome.nix`](../configurations/nixos/homestation/homelab/navidrome.nix) |
@@ -58,3 +59,13 @@ saved download settings, update **Settings → Downloads → Destination** to
 `/bookorbit-bookdock`; its saved settings can override environment defaults.
 Update Shelfmark's library link to BookOrbit as well if an older URL remains
 saved there.
+
+Home Assistant runs at `home.nhanph.am` in host network mode (`network_mode: host`)
+for LAN auto-discovery behind Caddy and Cloudflare Tunnel. `/config/configuration.yaml`
+and `/config/secrets.yaml` (rendered via sops) are mounted read-only from Nix,
+while `.storage/` (including the `http` reverse-proxy store seeded once by
+`systemd.tmpfiles` and the imported `smtp` config entry), SQLite state,
+UI-edited `automations.yaml`/`scripts.yaml`/`scenes.yaml`, `themes/`, and
+`custom_components/` persist in `/var/lib/homelab/home-assistant/config`; see
+the [Home Assistant runbook](homestation-home-assistant.md) for onboarding,
+MFA, SMTP testing, and Marketplace extensions.

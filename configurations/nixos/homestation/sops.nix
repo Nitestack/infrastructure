@@ -21,6 +21,7 @@ let
   enteSecretsFile = self + /secrets/hosts/homestation/ente.yaml;
   floppySecretsFile = self + /secrets/hosts/homestation/floppy.yaml;
   glanceSecretsFile = self + /secrets/hosts/homestation/glance.yaml;
+  homeAssistantSecretsFile = self + /secrets/hosts/homestation/home-assistant.yaml;
   immichSecretsFile = self + /secrets/hosts/homestation/immich.yaml;
   obsidianLivesyncSecretsFile = self + /secrets/hosts/homestation/obsidian-livesync.yaml;
   pocketIdSecretsFile = self + /secrets/hosts/homestation/pocket-id.yaml;
@@ -267,6 +268,21 @@ in
         key = "db-password";
         mode = "0400";
       };
+      secrets."home-assistant/latitude" = {
+        sopsFile = homeAssistantSecretsFile;
+        key = "latitude";
+        mode = "0400";
+      };
+      secrets."home-assistant/longitude" = {
+        sopsFile = homeAssistantSecretsFile;
+        key = "longitude";
+        mode = "0400";
+      };
+      secrets."home-assistant/elevation" = {
+        sopsFile = homeAssistantSecretsFile;
+        key = "elevation";
+        mode = "0400";
+      };
       templates."caddy.env" = {
         content = ''
           CLOUDFLARE_API_TOKEN=${config.sops.placeholder."caddy/cloudflare-api-token"}
@@ -435,6 +451,14 @@ in
       templates."obsidian-livesync.env" = {
         content = ''
           COUCHDB_PASSWORD=${config.sops.placeholder."obsidian-livesync/db-password"}
+        '';
+        mode = "0400";
+      };
+      templates."home-assistant-secrets.yaml" = {
+        content = ''
+          home_latitude: ${config.sops.placeholder."home-assistant/latitude"}
+          home_longitude: ${config.sops.placeholder."home-assistant/longitude"}
+          home_elevation: ${config.sops.placeholder."home-assistant/elevation"}
         '';
         mode = "0400";
       };

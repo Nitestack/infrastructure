@@ -578,6 +578,7 @@ as described above.
 | Wealthfolio data | `wealthfolio-data` | `/var/lib/homelab/wealthfolio/data` | `arion-wealthfolio.service` |
 | Floppy database | `floppy-db` | `/var/lib/homelab/floppy/db` | `arion-floppy.service` |
 | Floppy backups | `floppy-backups` | `/var/lib/homelab/floppy/backups` | `arion-floppy.service` |
+| Home Assistant config | `home-assistant-config` | `/var/lib/homelab/home-assistant/config` | `arion-home-assistant.service` |
 | Paperless data | `paperless-data` | `/var/lib/homelab/paperless/data` | `arion-paperless.service` |
 | Paperless media and documents | `paperless-media` | `/var/lib/homelab/paperless/media` | `arion-paperless.service` |
 

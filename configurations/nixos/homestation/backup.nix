@@ -162,6 +162,11 @@ let
       service = "arion-floppy.service";
       stageName = "floppy-backups";
     }
+    {
+      path = "${dataDir}/home-assistant/config";
+      service = "arion-home-assistant.service";
+      stageName = "home-assistant-config";
+    }
   ];
 
   runtimeVolumes = [

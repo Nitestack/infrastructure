@@ -90,6 +90,20 @@ let
           app.expose.mode != "public" || (cfg.cloudflared.enable && cfg.cloudflared.tunnelId != null);
         message = "homelab.apps.${appName} uses expose.mode = \"public\" but cloudflared.enable or cloudflared.tunnelId is missing.";
       }
+      {
+        assertion =
+          app.expose.mode == "none"
+          || app.expose.targetUpstream != null
+          || (
+            internal.effectiveExposeService appName != null
+            && builtins.hasAttr (internal.effectiveExposeService appName) services
+            && builtins.elem services.${internal.effectiveExposeService appName}.privileges.networkMode [
+              null
+              "host"
+            ]
+          );
+        message = "homelab.apps.${appName}: exposed target service with non-host privileges.networkMode requires expose.targetUpstream.";
+      }
     ]
   ) (attrNames internal.enabledApps);
 
@@ -155,6 +169,10 @@ let
             in
             overlap == [ ];
           message = "homelab.apps.${appName}.services.${serviceName} has the same capability in both privileges.capabilities.add and .drop.";
+        }
+        {
+          assertion = service.privileges.networkMode == null || service.networks == [ ];
+          message = "homelab.apps.${appName}.services.${serviceName} cannot set both privileges.networkMode and networks.";
         }
       ]
     ) (attrNames services)

@@ -78,6 +78,7 @@ let
     "wealthfolio-data"
     "floppy-db"
     "floppy-backups"
+    "home-assistant-config"
   ];
 in
 assert localRestic.repository == "/mnt/backup/restic/homestation";

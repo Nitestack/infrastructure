@@ -62,7 +62,11 @@ let
             enabledServices = internal.enabledServicesForApp appName;
             upstreamService = internal.effectiveExposeService appName;
             service = enabledServices.${upstreamService};
-            upstreamHost = internal.serviceContainerName appName enabledServices upstreamService;
+            upstreamHost =
+              if service.privileges.networkMode == "host" then
+                cfg.lanAddress
+              else
+                internal.serviceContainerName appName enabledServices upstreamService;
           in
           "${upstreamHost}:${toString service.port}";
       upstream = if app.expose.protocol == "https" then "https://${target}" else target;
@@ -423,6 +427,9 @@ in
       globalConfig = lib.mkDefault ''
         {
           acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+          servers :${toString tunnelPort} {
+            trusted_proxies static private_ranges
+          }
         }
       '';
       environmentFiles = lib.mkDefault (

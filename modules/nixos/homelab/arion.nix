@@ -38,9 +38,13 @@ let
   serviceNeedsIngressNetwork =
     appName: serviceName:
     let
+      enabledServices = internal.enabledServicesForApp appName;
+      service = enabledServices.${serviceName};
       upstreamService = internal.effectiveExposeService appName;
     in
-    upstreamService == serviceName && internal.effectiveHost appName != null;
+    service.privileges.networkMode == null
+    && upstreamService == serviceName
+    && internal.effectiveHost appName != null;
 
   healthcheckToArion =
     healthcheck:
@@ -131,7 +135,7 @@ let
       networks =
         optional (service.privileges.networkMode == null) "default"
         ++ optional (serviceNeedsIngressNetwork appName serviceName) cfg.ingressNetwork
-        ++ lib.optionals (service ? networks) service.networks;
+        ++ lib.optionals (service.privileges.networkMode == null && service ? networks) service.networks;
     in
     {
       image = service.image;
@@ -162,7 +166,7 @@ let
     // optionalAttrs (service ? ports && service.ports != [ ]) {
       ports = service.ports;
     }
-    // optionalAttrs (service.port != null) {
+    // optionalAttrs (service.port != null && service.privileges.networkMode != "host") {
       expose = [ (toString service.port) ];
     }
     // optionalAttrs (service.runtime.user != null) {

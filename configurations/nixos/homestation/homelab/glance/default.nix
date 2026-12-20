@@ -32,6 +32,7 @@ in
         FLOPPY_URL = appUrl cfg.apps.floppy;
         FRESHRSS_URL = appUrl cfg.apps.freshrss;
         GLANCE_URL = appUrl cfg.apps.glance;
+        HOME_ASSISTANT_URL = appUrl cfg.apps.home-assistant;
         IMMICH_URL = appUrl cfg.apps.immich;
         IT_TOOLS_URL = appUrl cfg.apps.it-tools;
         NAVIDROME_URL = appUrl cfg.apps.navidrome;
