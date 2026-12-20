@@ -22,6 +22,10 @@ in
         label.file = sopsPath "aix/nim-label";
         apiKey.file = sopsPath "aix/nim";
       };
+      au = {
+        label.file = sopsPath "aix/au-label";
+        apiKey.file = sopsPath "aix/au";
+      };
       adp = {
         label.file = sopsPath "aix/adp-label";
         apiKey.file = sopsPath "aix/adp";
