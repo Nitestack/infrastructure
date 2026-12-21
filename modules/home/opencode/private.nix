@@ -1,5 +1,5 @@
 {
-  plugins = [ "@slkiser/opencode-quota@6.3.1" ];
+  plugins = [ "@slkiser/opencode-quota@6.5.0" ];
 
   warming = true;
 
