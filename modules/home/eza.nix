@@ -4,7 +4,6 @@
 {
   programs.eza = {
     enable = true;
-    enableNushellIntegration = false;
     extraOptions = [
       "--group-directories-first"
       "--octal-permissions"

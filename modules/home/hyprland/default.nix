@@ -12,16 +12,21 @@
 let
   inherit (flake) inputs;
   inherit (meta) monitors maxRefreshRate;
-  autoImports = import ../lib/auto-import-dir.nix {
-    inherit lib;
-    dir = ./.;
-  };
-  inherit (import ../lib/monitors.nix { inherit monitors; }) defaultMonitorCount defaultMonitor;
+  defaultMonitors = builtins.filter (m: m.isDefault) monitors;
+  defaultMonitorCount = builtins.length defaultMonitors;
+  defaultMonitor = if defaultMonitorCount == 1 then builtins.head defaultMonitors else null;
 
   smw-pkg = inputs.split-monitor-workspaces;
 in
 {
-  imports = autoImports ++ [ ./plugins ];
+  imports = [
+    ./animations.nix
+    ./appearance.nix
+    ./bindings.nix
+    ./execs.nix
+    ./hypridle.nix
+    ./rules.nix
+  ];
 
   assertions = [
     {
@@ -155,7 +160,6 @@ in
       icon = "org.gnome.Settings";
       exec = "env XDG_CURRENT_DESKTOP=gnome ${lib.getExe pkgs.gnome-control-center}";
       categories = [ "X-Preferences" ];
-      terminal = false;
     };
   };
 

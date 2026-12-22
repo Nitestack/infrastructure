@@ -65,7 +65,7 @@ in
 
   xdg.configFile = {
     "herdr-app/settings.json".text = builtins.toJSON {
-      font = "0xProto Nerd Font";
+      font = meta.font.nerd.name;
       terminal_line_height = 1.25;
       theme = "catppuccin-${meta.catppuccin.flavor}";
     };

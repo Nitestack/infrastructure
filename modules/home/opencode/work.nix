@@ -1,3 +1,31 @@
+let
+  mkLitellmProvider =
+    {
+      package,
+      name,
+      modelsDiscovery,
+    }:
+    {
+      inherit package name;
+      env = [ "LITELLM_API_KEY" ];
+      settings = {
+        baseURL = "{env:LITELLM_BASE_URL}";
+        apiKey = "{env:LITELLM_API_KEY}";
+        modelsDiscovery = {
+          enabled = true;
+          modelInfoFormat = "litellm";
+          smartModelName = true;
+        }
+        // modelsDiscovery;
+      };
+    };
+
+  allowedProviders = [
+    "litellm-chat"
+    "litellm-responses"
+    "litellm-anthropic"
+  ];
+in
 {
   plugins = [ "opencode-models-discovery@2.4.2" ];
   experimental.quotaToast.enabled = false;
@@ -10,90 +38,52 @@
       resource = "*";
       effect = "deny";
     }
-    {
-      action = "provider.use";
-      resource = "litellm-chat";
-      effect = "allow";
-    }
-    {
-      action = "provider.use";
-      resource = "litellm-responses";
-      effect = "allow";
-    }
-    {
-      action = "provider.use";
-      resource = "litellm-anthropic";
-      effect = "allow";
-    }
-  ];
+  ]
+  ++ map (resource: {
+    action = "provider.use";
+    inherit resource;
+    effect = "allow";
+  }) allowedProviders;
 
   providers = {
-    litellm-chat = {
+    litellm-chat = mkLitellmProvider {
       package = "@opencode/ai/providers/openai-compatible";
       name = "LiteLLM";
-      env = [ "LITELLM_API_KEY" ];
-      settings = {
-        baseURL = "{env:LITELLM_BASE_URL}";
-        apiKey = "{env:LITELLM_API_KEY}";
-        modelsDiscovery = {
-          enabled = true;
-          modelInfoFormat = "litellm";
-          smartModelName = true;
-          models.excludeBy = [
-            {
-              field = "id";
-              match = "^claude-";
-            }
-            {
-              field = "id";
-              match = "^(?:US-)?(?:gpt-[4-6]|o[3-4]-)";
-            }
-          ];
-        };
-      };
+      modelsDiscovery.models.excludeBy = [
+        {
+          field = "id";
+          match = "^claude-";
+        }
+        {
+          field = "id";
+          match = "^(?:US-)?(?:gpt-[4-6]|o[3-4]-)";
+        }
+      ];
     };
 
-    litellm-responses = {
+    litellm-responses = mkLitellmProvider {
       package = "@opencode/ai/providers/openai-compatible/responses";
       name = "OpenAI";
-      env = [ "LITELLM_API_KEY" ];
-      settings = {
-        baseURL = "{env:LITELLM_BASE_URL}";
-        apiKey = "{env:LITELLM_API_KEY}";
-        modelsDiscovery = {
-          enabled = true;
-          modelInfoFormat = "litellm";
-          smartModelName = true;
-          models.includeBy = [
-            {
-              field = "id";
-              match = "^gpt-6(?:[.]1-(?:sol|terra)|-(?:luna|astra))$";
-            }
-          ];
-        };
-      };
+      modelsDiscovery.models.includeBy = [
+        {
+          field = "id";
+          match = "^gpt-6(?:[.]1-(?:sol|terra)|-(?:luna|astra))$";
+        }
+      ];
     };
 
-    litellm-anthropic = {
+    litellm-anthropic = mkLitellmProvider {
       package = "@opencode/ai/providers/anthropic-compatible";
       name = "Anthropic";
-      env = [ "LITELLM_API_KEY" ];
-      settings = {
-        baseURL = "{env:LITELLM_BASE_URL}";
-        apiKey = "{env:LITELLM_API_KEY}";
-        modelsDiscovery = {
-          enabled = true;
-          endpoint = "/v1/models?return_wildcard_routes=true";
-          modelInfoEndpoint = "/v2/model/info";
-          modelInfoFormat = "litellm";
-          smartModelName = true;
-          models.includeBy = [
-            {
-              field = "id";
-              match = "^claude-(?:.*-5-5|fable-5-1)\\*?$";
-            }
-          ];
-        };
+      modelsDiscovery = {
+        endpoint = "/v1/models?return_wildcard_routes=true";
+        modelInfoEndpoint = "/v2/model/info";
+        models.includeBy = [
+          {
+            field = "id";
+            match = "^claude-(?:.*-5-5|fable-5-1)\\*?$";
+          }
+        ];
       };
     };
   };

@@ -3,7 +3,6 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   flake,
-  meta,
   config,
   ...
 }:
@@ -27,8 +26,6 @@ in
   ];
 
   home = {
-    inherit (meta) username;
-    homeDirectory = "/home/${meta.username}";
     stateVersion = "26.05";
 
     shellAliases = {

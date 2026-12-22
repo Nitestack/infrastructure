@@ -1,10 +1,10 @@
 # ╭──────────────────────────────────────────────────────────╮
 # │ Languages                                                │
 # ╰──────────────────────────────────────────────────────────╯
-{ lib, ... }:
 {
-  imports = import ../lib/auto-import-dir.nix {
-    inherit lib;
-    dir = ./.;
-  };
+  imports = [
+    ./go.nix
+    ./rust.nix
+    ./typescript.nix
+  ];
 }

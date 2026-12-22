@@ -36,11 +36,9 @@ let
       plugins = (sharedSettings.plugins or [ ]) ++ (cfg.plugins or [ ]);
     in
     (removeAttrs sharedSettings [
-      "cli"
       "plugins"
     ])
     // removeAttrs cfg [
-      "cli"
       "plugins"
     ]
     // lib.optionalAttrs (plugins != [ ]) { inherit plugins; };

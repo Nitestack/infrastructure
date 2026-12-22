@@ -21,13 +21,9 @@
 
       # Blur
       blur = {
-        enabled = true;
         xray = true;
-        special = false;
-        new_optimizations = true;
         size = 14;
         passes = 4;
-        brightness = 1;
         noise = 1.0e-2;
         contrast = 1;
         popups = true;
@@ -36,7 +32,6 @@
 
       # Shadow
       shadow = {
-        enabled = true;
         range = 20; # Shadow range (“size”) in layout px
         offset = "0 2"; # shadow’s rendering offset
         render_power = 4; # in what power to render the falloff (more power, the faster the falloff) [1 - 4]

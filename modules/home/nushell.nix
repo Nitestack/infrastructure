@@ -6,6 +6,7 @@
   programs = {
     nushell = {
       enable = true;
+      loadSessionVariables = true;
       settings = {
         # History
         history = {

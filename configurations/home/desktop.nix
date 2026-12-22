@@ -3,7 +3,6 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   flake,
-  lib,
   ...
 }:
 let
@@ -46,9 +45,5 @@ in
     mpris-proxy.enable = true;
     nextcloud-client.enable = true;
     tailscale-systray.enable = true;
-  };
-  programs.git.signing = {
-    format = lib.mkForce "ssh";
-    key = lib.mkForce "~/.ssh/git_signing_ed25519.pub";
   };
 }

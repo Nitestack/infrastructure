@@ -1,6 +1,16 @@
 # ╭──────────────────────────────────────────────────────────╮
 # │ Oh My Posh                                               │
 # ╰──────────────────────────────────────────────────────────╯
+let
+  seg =
+    type: attrs:
+    {
+      inherit type;
+      style = "plain";
+      background = "transparent";
+    }
+    // attrs;
+in
 {
   programs.oh-my-posh = {
     enable = true;
@@ -15,44 +25,30 @@
           alignment = "left";
           newline = true;
           segments = [
-            {
-              type = "os";
-              style = "plain";
+            (seg "os" {
               foreground_templates = [
                 "{{ if eq .OS \"nixos\" }}#5277C3{{ end }}"
                 "{{ if eq .OS \"raspbian\" }}#C51D4A{{ end }}"
               ];
-              background = "transparent";
               template = "{{ .Icon }} ";
-            }
-            {
-              type = "path";
-              style = "plain";
-              background = "transparent";
+            })
+            (seg "path" {
               foreground = "blue";
               template = "{{ .Path }}";
               properties = {
                 folder_separator_icon = "/";
                 style = "full";
               };
-            }
-            {
-              type = "session";
-              style = "plain";
+            })
+            (seg "session" {
               foreground = "yellow";
-              background = "transparent";
               template = "{{ if .SSHSession }} (SSH){{ end }}";
-            }
-            {
-              type = "nix-shell";
-              style = "plain";
+            })
+            (seg "nix-shell" {
               foreground = "blue";
-              background = "transparent";
               template = "{{ if ne .Type \"unknown\" }} (Nix Shell){{ end }}";
-            }
-            {
-              type = "git";
-              style = "plain";
+            })
+            (seg "git" {
               foreground = "green";
               foreground_templates = [
                 "{{ if or (.Working.Changed) (.Staging.Changed) }}yellow{{ end }}"
@@ -60,28 +56,22 @@
                 "{{ if gt .Ahead 0 }}magenta{{ end }}"
                 "{{ if gt .Behind 0 }}magenta{{ end }}"
               ];
-              background = "transparent";
               properties = {
                 fetch_status = true;
                 fetch_upstream_icon = true;
               };
-            }
+            })
           ];
         }
         {
           type = "rprompt";
           overflow = "hidden";
           segments = [
-            {
-              type = "executiontime";
-              style = "plain";
+            (seg "executiontime" {
               foreground = "green";
               foreground_templates = [ "{{ if gt .Code 0 }}red{{ end }}" ];
-              background = "transparent";
-              properties = {
-                threshold = 5000;
-              };
-            }
+              properties.threshold = 5000;
+            })
           ];
         }
         {
@@ -89,16 +79,13 @@
           alignment = "left";
           newline = true;
           segments = [
-            {
-              type = "text";
-              style = "plain";
+            (seg "text" {
               foreground_templates = [
                 "{{ if or .Root (gt .Code 0) }}red{{ end }}"
                 "{{ if eq .Code 0 }}magenta{{ end }}"
               ];
-              background = "transparent";
               template = "{{ if .Root }}{{ else }}{{ end }}";
-            }
+            })
           ];
         }
       ];

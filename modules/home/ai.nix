@@ -42,16 +42,9 @@ let
   mattPocockCatalog = inputs.agent-skills.lib.agent-skills.discoverCatalog {
     matt-pocock-skills = mattPocockSource;
   };
-  mattPocockExplicitSkills = builtins.listToAttrs (
-    map (id: {
-      name = baseNameOf id;
-      value = {
-        from = "matt-pocock-skills";
-        path = mattPocockCatalog.${id}.relPath;
-        rename = baseNameOf id;
-      };
-    }) (builtins.attrNames mattPocockCatalog)
-  );
+  mattPocockExplicitSkills =
+    explicitSkillsFromCatalog "matt-pocock-skills" mattPocockCatalog
+      baseNameOf;
 
   # Addy's skills refer to shared files in the repository's references/
   # directory. Keep the repository as the source root, then flatten each skill
@@ -91,11 +84,7 @@ let
   };
 
   aixCodePackage = inputs.aix-code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-full.override {
-    enableClaude = true;
-    enableCodex = true;
     enableOpencode = true;
-    enableGit = true;
-    enableGitHub = true;
     enableGitLab = true;
     extraRuntimePackages = [ pkgs.antigravity-acp ];
   };
@@ -166,12 +155,8 @@ in
     agent-playbook = {
       enable = true;
       skills.agentSkills.enable = true;
-      hooks.claude.enable = true;
-      hooks.codex = {
-        enable = true;
-        # ~/.codex/hooks.json existed unmanaged and empty before.
-        force = true;
-      };
+      # ~/.codex/hooks.json existed unmanaged and empty before.
+      hooks.codex.force = true;
       policy = import ./ai-hooks/playbook-policy.nix;
     };
     agent-skills = {

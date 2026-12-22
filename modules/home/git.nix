@@ -13,9 +13,7 @@ in
   programs = {
     gh = {
       enable = true;
-      settings = {
-        git_protocol = "ssh";
-      };
+      settings.git_protocol = "ssh";
     };
     git = {
       enable = true;
@@ -29,7 +27,6 @@ in
           editor = "nvim";
           longpaths = true;
         };
-        color.ui = true;
         pull.rebase = true;
         merge = {
           autoStash = true;
@@ -40,8 +37,8 @@ in
         init.defaultBranch = "main";
       };
       signing = {
-        key = git.userEmail;
-        format = "openpgp";
+        key = lib.mkDefault git.userEmail;
+        format = lib.mkDefault "openpgp";
         signByDefault = true;
       };
     };
@@ -63,18 +60,7 @@ in
           User = "git";
           Port = 2222;
         };
-        "*" = {
-          AddKeysToAgent = "yes";
-          Compression = false;
-          ControlMaster = "no";
-          ControlPath = "~/.ssh/master-%r@%n:%p";
-          ControlPersist = "no";
-          ForwardAgent = "no";
-          HashKnownHosts = "no";
-          ServerAliveCountMax = 3;
-          ServerAliveInterval = 0;
-          UserKnownHostsFile = "~/.ssh/known_hosts";
-        };
+        "*".AddKeysToAgent = "yes";
       };
     };
   };

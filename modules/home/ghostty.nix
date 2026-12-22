@@ -18,8 +18,6 @@ in
       font-feature = "ss01";
       adjust-cell-height = "25%";
       adjust-cursor-height = "25%";
-      window-padding-x = 0;
-      window-padding-y = 0;
       keybind = "ctrl+enter=unbind";
     };
   };

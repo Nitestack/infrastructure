@@ -11,8 +11,7 @@
 let
   inherit (meta) cursorTheme;
 
-  # Bins
-  inherit (import ../lib/hyprland.nix { inherit lib pkgs; }) uwsm;
+  uwsm = "${lib.getExe pkgs.uwsm} app --";
 
   hyprctl = lib.getExe' osConfig.programs.hyprland.package "hyprctl";
 in

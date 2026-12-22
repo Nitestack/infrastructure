@@ -2,14 +2,12 @@
 # │ Nh                                                       │
 # ╰──────────────────────────────────────────────────────────╯
 {
-  config,
   lib,
   pkgs,
   ...
 }:
 let
   nh = lib.getExe pkgs.nh;
-  flakeDir = "${config.home.homeDirectory}/infrastructure";
   nix-rebuild = pkgs.writeShellScriptBin "nix-rebuild" ''
     action="$1"
     shift
@@ -28,19 +26,11 @@ let
     pkgs.writeShellScriptBin "nix-${action}" ''
       exec ${lib.getExe nix-rebuild} ${action} "$@"
     '';
-
-  rebuildPackages = map mkRebuildAction [
+in
+{
+  home.packages = map mkRebuildAction [
     "switch"
     "boot"
     "test"
   ];
-in
-{
-  programs.nh = {
-    enable = true;
-    flake = flakeDir;
-    clean.enable = true;
-  };
-
-  home.packages = rebuildPackages;
 }

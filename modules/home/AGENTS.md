@@ -19,8 +19,8 @@ before editing and evaluate every affected target.
 - `ai.nix` deliberately flattens nested Matt Pocock skill paths for Claude Code
   discovery. Preserve the explicit `rename` mapping when changing skill
   sources; recursive discovery by another client is not enough.
-- The deeper `opencode/AGENTS.md` covers profile merging, model routing, and
-  runtime credentials.
+- `opencode/` owns OpenCode profile merging, model routing, and runtime
+  credentials.
 
 For host-sensitive changes, run `nix run .#check` and evaluate the exact host
 that imports the changed profile. Keep API keys and other credentials in sops
