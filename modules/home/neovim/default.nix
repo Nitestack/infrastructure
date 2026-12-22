@@ -23,7 +23,6 @@
     ansible-language-server
     astro-language-server
     bash-language-server
-    copilot-language-server
     dockerfile-language-server
     docker-compose-language-service
     emmet-language-server
@@ -41,10 +40,6 @@
     vscode-langservers-extracted
     vtsls
     yaml-language-server
-
-    # Debuggers
-    python314Packages.debugpy
-    vscode-js-debug
 
     # Linters
     ansible-lint

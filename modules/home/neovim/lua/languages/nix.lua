@@ -2,7 +2,7 @@
 -- │ Nix                                                     │
 -- ╰─────────────────────────────────────────────────────────╯
 
-local nix_flake_root = "~/infrastructure"
+local flake = "(builtins.getFlake (toString ~/infrastructure))"
 
 ---@type LazySpec
 return {
@@ -18,26 +18,20 @@ return {
           settings = {
             nixd = {
               nixpkgs = {
-                expr = "(builtins.getFlake (toString " .. nix_flake_root .. ")).inputs.nixpkgs",
+                expr = flake .. ".inputs.nixpkgs",
               },
               formatting = {
                 command = { "nixfmt" },
               },
               options = {
                 nixos = {
-                  expr = "(builtins.getFlake (toString "
-                    .. nix_flake_root
-                    .. ")).nixosConfigurations.nixstation.options",
+                  expr = flake .. ".nixosConfigurations.nixstation.options",
                 },
                 ["nix-wsl"] = {
-                  expr = "(builtins.getFlake (toString "
-                    .. nix_flake_root
-                    .. ")).nixosConfigurations.wslstation.options",
+                  expr = flake .. ".nixosConfigurations.wslstation.options",
                 },
                 ["home-manager"] = {
-                  expr = "(builtins.getFlake (toString "
-                    .. nix_flake_root
-                    .. ")).nixosConfigurations.nixstation.options.home-manager.users.type.getSubOptions []",
+                  expr = flake .. ".nixosConfigurations.nixstation.options.home-manager.users.type.getSubOptions []",
                 },
               },
             },

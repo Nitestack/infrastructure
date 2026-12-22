@@ -38,8 +38,6 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
-local kind_icons = require("config.icons").padded_kinds()
-
 require("lazy").setup({
   spec = {
     {
@@ -47,16 +45,6 @@ require("lazy").setup({
       import = "lazyvim.plugins",
       opts = {
         colorscheme = "catppuccin-nvim",
-        icons = {
-          dap = {
-            Stopped = { " ", "DapStopped", "Visual" },
-            Breakpoint = { " ", "DapBreakpoint" },
-            BreakpointCondition = { " ", "DapBreakpointCondition" },
-            BreakpointRejected = { " ", "DapBreakpointRejected" },
-            LogPoint = { " ", "DapLogPoint" },
-          },
-          kinds = kind_icons,
-        },
       },
     },
     { import = "languages" },

@@ -6,16 +6,10 @@ return {
     opts.options.theme = "catppuccin-nvim"
     opts.options.component_separators = { left = "", right = "" }
     opts.options.section_separators = { left = "", right = "" }
-    opts.extensions = vim.list_extend(opts.extensions or {}, {
-      "lazy",
+    opts.extensions = LazyVim.dedup(vim.list_extend(opts.extensions or {}, {
       "man",
-      "nvim-dap-ui",
       "quickfix",
       "trouble",
-    })
-  end,
-  config = function(_, opts)
-    opts.extensions = LazyVim.dedup(opts.extensions)
-    require("lualine").setup(opts)
+    }))
   end,
 }

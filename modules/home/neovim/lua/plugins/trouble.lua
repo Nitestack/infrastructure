@@ -5,8 +5,5 @@ return {
   ---@type trouble.Config
   opts = {
     focus = true,
-    icons = {
-      kinds = require("config.icons").padded_kinds(),
-    },
   },
 }

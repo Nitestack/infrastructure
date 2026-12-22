@@ -33,6 +33,16 @@ local tsserver_settings = {
   updateImportsOnFileMove = { enabled = "always" },
 }
 
+local function pkg_key(lhs, method, desc, args)
+  return {
+    lhs,
+    function()
+      require("package-info")[method](args)
+    end,
+    desc = desc,
+  }
+end
+
 ---@type LazySpec
 return {
   { import = "lazyvim.plugins.extras.lang.typescript" },
@@ -117,55 +127,13 @@ return {
     dependencies = { "MunifTanjim/nui.nvim" },
     event = { "BufReadPre package.json", "BufNewFile package.json" },
     keys = {
-      {
-        "<leader>ns",
-        function()
-          require("package-info").show({ force = true })
-        end,
-        desc = "Show latest package version",
-      },
-      {
-        "<leader>nh",
-        function()
-          require("package-info").hide()
-        end,
-        desc = "Hide package versions",
-      },
-      {
-        "<leader>nt",
-        function()
-          require("package-info").toggle()
-        end,
-        desc = "Toggle package versions",
-      },
-      {
-        "<leader>nu",
-        function()
-          require("package-info").update()
-        end,
-        desc = "Update dependency",
-      },
-      {
-        "<leader>nd",
-        function()
-          require("package-info").delete()
-        end,
-        desc = "Delete dependency",
-      },
-      {
-        "<leader>ni",
-        function()
-          require("package-info").install()
-        end,
-        desc = "Install dependency",
-      },
-      {
-        "<leader>nv",
-        function()
-          require("package-info").change_version()
-        end,
-        desc = "Change dependency version",
-      },
+      pkg_key("<leader>ns", "show", "Show latest package version", { force = true }),
+      pkg_key("<leader>nh", "hide", "Hide package versions"),
+      pkg_key("<leader>nt", "toggle", "Toggle package versions"),
+      pkg_key("<leader>nu", "update", "Update dependency"),
+      pkg_key("<leader>nd", "delete", "Delete dependency"),
+      pkg_key("<leader>ni", "install", "Install dependency"),
+      pkg_key("<leader>nv", "change_version", "Change dependency version"),
     },
     opts = {
       package_manager = "pnpm",

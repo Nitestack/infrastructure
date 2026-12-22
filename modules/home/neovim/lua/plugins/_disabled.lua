@@ -13,5 +13,4 @@ end, {
   "folke/tokyonight.nvim",
   "mason-org/mason.nvim",
   "mason-org/mason-lspconfig.nvim",
-  "jay-babu/mason-nvim-dap.nvim",
 })
