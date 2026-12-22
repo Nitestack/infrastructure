@@ -27,7 +27,6 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "codeberg.org/forgejo/forgejo:17.0.2-rootless@sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04";
       port = 3000;
       ports = [ "${toString sshPort}:2222" ];
@@ -100,14 +99,12 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/var/lib/gitea";
           owner = username;
           group = "users";
         }
         {
-          type = "bind";
           source = "${themeCss}";
           target = "/var/lib/gitea/custom/public/assets/css";
           readOnly = true;
@@ -129,7 +126,6 @@ in
     };
 
     services.db = {
-      enable = true;
       image = "docker.io/library/postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71";
 
       environment = {
@@ -141,26 +137,12 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "db";
           target = "/var/lib/postgresql";
         }
       ];
 
-      healthcheck = {
-        test = [
-          "CMD"
-          "pg_isready"
-          "-U"
-          "forgejo"
-          "-d"
-          "forgejo"
-        ];
-        interval = "10s";
-        timeout = "5s";
-        retries = 10;
-        startPeriod = "20s";
-      };
+      healthcheck = cfg.lib.pgHealthcheck "forgejo" "forgejo";
     };
   };
 

@@ -11,9 +11,6 @@ let
 
   cfg = config.homelab;
   internal = cfg._internal;
-  wildcardIngress = builtins.any (app: app.expose.mode == "public") (
-    builtins.attrValues internal.enabledApps
-  );
   publicApps = filter (
     appName:
     internal.enabledApps.${appName}.expose.mode == "public" && internal.effectiveHost appName != null
@@ -25,7 +22,7 @@ let
   };
 
   wildcardEntries =
-    if wildcardIngress && publicApps != [ ] then
+    if publicApps != [ ] then
       {
         "*.${cfg.domain}" = originConfig;
       }

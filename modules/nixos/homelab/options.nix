@@ -6,396 +6,188 @@
 let
   inherit (lib) mkEnableOption mkOption types;
 
+  mkOpt = type: default: mkOption { inherit type default; };
+  mkOptDesc =
+    type: default: description:
+    mkOption { inherit type default description; };
+  mkStr = mkOpt types.str;
+  mkNull = type: mkOpt (types.nullOr type) null;
+  mkNullDesc = type: description: mkOptDesc (types.nullOr type) null description;
+  mkNullStr = mkNull types.str;
+  mkBool = mkOpt types.bool;
+  mkList = type: mkOpt (types.listOf type) [ ];
+  mkAttrs = type: mkOpt (types.attrsOf type) { };
+  mkEnum = values: default: mkOpt (types.enum values) default;
+
   libraryType = types.submodule {
     options = {
       path = mkOption { type = types.str; };
-      owner = mkOption {
-        type = types.str;
-        default = "root";
-      };
-      group = mkOption {
-        type = types.str;
-        default = "root";
-      };
-      mode = mkOption {
-        type = types.str;
-        default = "0755";
-      };
+      owner = mkStr "root";
+      group = mkStr "root";
+      mode = mkStr "0755";
     };
   };
 
   volumeType = types.submodule {
     options = {
-      type = mkOption {
-        type = types.enum [
-          "bind"
-          "library"
-          "volume"
-        ];
-        default = "bind";
-      };
-      source = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-      };
+      type = mkEnum [
+        "bind"
+        "library"
+        "volume"
+      ] "bind";
+      source = mkNullStr;
       target = mkOption { type = types.str; };
-      readOnly = mkOption {
-        type = types.bool;
-        default = false;
-      };
-      library = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-      };
-      volume = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-      };
-      external = mkOption {
-        type = types.bool;
-        default = false;
-      };
-      engineName = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "Override the engine-level name for a named volume. When null, Docker derives the final name from the project and volume key. Set this only when a container expects an exact pre-known volume name.";
-      };
-      owner = mkOption {
-        type = types.str;
-        default = "root";
-      };
-      group = mkOption {
-        type = types.str;
-        default = "root";
-      };
-      mode = mkOption {
-        type = types.str;
-        default = "0755";
-      };
+      readOnly = mkBool false;
+      library = mkNullStr;
+      volume = mkNullStr;
+      external = mkBool false;
+      engineName = mkNullDesc types.str "Override the engine-level name for a named volume. When null, Docker derives the final name from the project and volume key. Set this only when a container expects an exact pre-known volume name.";
+      owner = mkStr "root";
+      group = mkStr "root";
+      mode = mkStr "0755";
     };
   };
 
   serviceType = types.submodule {
     options = {
-      enable = mkEnableOption "homelab app service";
-      containerName = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "Override the generated container name. When null, the name is derived from the app and service names. Only set this when a container requires a fixed, externally-known name (e.g. Nextcloud AIO).";
-      };
+      enable = mkBool true;
+      containerName = mkNullDesc types.str "Override the generated container name. When null, the name is derived from the app and service names. Only set this when a container requires a fixed, externally-known name (e.g. Nextcloud AIO).";
       image = mkOption { type = types.str; };
-      port = mkOption {
-        type = types.nullOr types.port;
-        default = null;
-      };
-      command = mkOption {
-        type = types.nullOr (types.listOf types.str);
-        default = null;
-      };
-      entrypoint = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-      };
-      environment = mkOption {
-        type = types.attrsOf types.str;
-        default = { };
-      };
+      port = mkNull types.port;
+      command = mkNull (types.listOf types.str);
+      entrypoint = mkNullStr;
+      environment = mkAttrs types.str;
       helpers = {
-        userIds = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Inject PUID and PGID derived from the host's primary user defaults.";
-        };
-        timezone = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Inject TZ from config.time.timeZone.";
-        };
+        userIds =
+          mkOptDesc types.bool false
+            "Inject PUID and PGID derived from the host's primary user defaults.";
+        timezone = mkOptDesc types.bool false "Inject TZ from config.time.timeZone.";
       };
-      environmentFiles = mkOption {
-        type = types.listOf types.path;
-        default = [ ];
-      };
-      volumes = mkOption {
-        type = types.listOf volumeType;
-        default = [ ];
-      };
-      ports = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-      };
-      networks = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-      };
+      environmentFiles = mkList types.path;
+      volumes = mkList volumeType;
+      ports = mkList types.str;
+      networks = mkList types.str;
       healthcheck = {
-        test = mkOption {
-          type = types.nullOr (types.listOf types.str);
-          default = null;
-        };
-        interval = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
-        timeout = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
-        retries = mkOption {
-          type = types.nullOr types.int;
-          default = null;
-        };
-        startPeriod = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
+        test = mkNull (types.listOf types.str);
+        interval = mkNullStr;
+        timeout = mkNullStr;
+        retries = mkNull types.int;
+        startPeriod = mkNullStr;
       };
-      dependsOn = mkOption {
-        type = types.attrsOf (
-          types.submodule {
-            options.condition = mkOption {
-              type = types.enum [
-                "service_started"
-                "service_healthy"
-                "service_completed_successfully"
-              ];
-              default = "service_started";
-            };
-          }
-        );
-        default = { };
-      };
-      restart = mkOption {
-        type = types.enum [
-          "no"
-          "on-failure"
-          "always"
-          "unless-stopped"
-        ];
-        default = "unless-stopped";
-      };
-      runtime = {
-        user = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
-      };
+      dependsOn = mkAttrs (
+        types.submodule {
+          options.condition = mkEnum [
+            "service_started"
+            "service_healthy"
+            "service_completed_successfully"
+          ] "service_started";
+        }
+      );
+      restart = mkEnum [
+        "no"
+        "on-failure"
+        "always"
+        "unless-stopped"
+      ] "unless-stopped";
+      runtime.user = mkNullStr;
       privileges = {
-        networkMode = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-        };
-        privileged = mkOption {
-          type = types.bool;
-          default = false;
-        };
-        devices = mkOption {
-          type = types.listOf types.str;
-          default = [ ];
-        };
-        capabilities.add = mkOption {
-          type = types.listOf types.str;
-          default = [ ];
-        };
-        capabilities.drop = mkOption {
-          type = types.listOf types.str;
-          default = [ ];
+        networkMode = mkNullStr;
+        privileged = mkBool false;
+        devices = mkList types.str;
+        capabilities = {
+          add = mkList types.str;
+          drop = mkList types.str;
         };
       };
-      labels = mkOption {
-        type = types.attrsOf types.str;
-        default = { };
-      };
-      extraServiceConfig = mkOption {
-        type = types.attrsOf types.anything;
-        default = { };
-        description = "Raw attrs merged last into the Arion service definition. Use as an escape hatch for compose options not covered by the typed API (e.g. security_opt). Values here override typed options.";
-      };
+      labels = mkAttrs types.str;
+      extraServiceConfig =
+        mkOptDesc (types.attrsOf types.anything) { }
+          "Raw attrs merged last into the Compose service definition. Use as an escape hatch for compose options not covered by the typed API (e.g. security_opt). Values here override typed options.";
     };
   };
 
   appType = types.submodule {
     options = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-      };
+      enable = mkBool true;
       expose = {
-        mode = mkOption {
-          type = types.enum [
-            "none"
-            "private"
-            "public"
-          ];
-          default = "none";
-        };
-        host = mkOption {
-          type = types.nullOr types.nonEmptyStr;
-          default = null;
-        };
-        targetService = mkOption {
-          type = types.nullOr types.str;
-          default = null;
-          description = "Which service receives incoming traffic for this app. When null and the app has exactly one enabled service, that service is used automatically.";
-        };
-        targetUpstream = mkOption {
-          type = types.nullOr types.nonEmptyStr;
-          default = null;
-          description = "Raw \"host:port\" Caddy reverse-proxies to verbatim, bypassing targetService and its port. Escape hatch for reaching containers this app doesn't itself declare as a service (e.g. sidecars spawned dynamically by another container). Takes precedence over targetService when set.";
-        };
-        protocol = mkOption {
-          type = types.enum [
+        mode = mkEnum [
+          "none"
+          "private"
+          "public"
+        ] "none";
+        host = mkNull types.nonEmptyStr;
+        targetService = mkNullDesc types.str "Which service receives incoming traffic for this app. When null and the app has exactly one enabled service, that service is used automatically.";
+        targetUpstream = mkNullDesc types.nonEmptyStr "Raw \"host:port\" Caddy reverse-proxies to verbatim, bypassing targetService and its port. Escape hatch for reaching containers this app doesn't itself declare as a service (e.g. sidecars spawned dynamically by another container). Takes precedence over targetService when set.";
+        protocol =
+          mkOptDesc
+            (types.enum [
+              "http"
+              "https"
+            ])
             "http"
-            "https"
-          ];
-          default = "http";
-          description = "Protocol Caddy uses when proxying to this service's container. Use \"https\" only when the container itself speaks TLS; \"http\" covers nearly all homelab services.";
-        };
-        caddyDirectives = mkOption {
-          type = types.lines;
-          default = "";
-          description = "Extra Caddy directives inserted into this app's generated proxy block before reverse_proxy. Use this for small per-app ingress tweaks without replacing the whole generated host handling.";
-        };
+            "Protocol Caddy uses when proxying to this service's container. Use \"https\" only when the container itself speaks TLS; \"http\" covers nearly all homelab services.";
+        caddyDirectives =
+          mkOptDesc types.lines ""
+            "Extra Caddy directives inserted into this app's generated proxy block before reverse_proxy. Use this for small per-app ingress tweaks without replacing the whole generated host handling.";
       };
-      services = mkOption {
-        type = types.attrsOf serviceType;
-        default = { };
-      };
+      services = mkAttrs serviceType;
     };
   };
 in
 {
   options.homelab = {
     enable = mkEnableOption "homelab service abstraction";
-
-    domain = mkOption {
-      type = types.str;
-      default = "";
-      description = "Base domain used to expand short host labels. Must be non-empty when the homelab module is enabled.";
-    };
-
-    lanAddress = mkOption {
-      type = types.str;
-      default = "";
-      description = "Host LAN IP used for local DNS and ingress. Must be non-empty when the homelab module is enabled.";
-    };
-
-    dataDir = mkOption {
-      type = types.str;
-      default = "/var/lib/homelab";
-    };
-
-    ingressNetwork = mkOption {
-      type = types.str;
-      default = "edge";
-      description = "Name of the shared external Docker network used for ingress traffic between Caddy and exposed app backends.";
-    };
+    domain =
+      mkOptDesc types.str ""
+        "Base domain used to expand short host labels. Must be non-empty when the homelab module is enabled.";
+    lanAddress =
+      mkOptDesc types.str ""
+        "Host LAN IP used for local DNS and ingress. Must be non-empty when the homelab module is enabled.";
+    dataDir = mkStr "/var/lib/homelab";
+    ingressNetwork =
+      mkOptDesc types.str "edge"
+        "Name of the shared external Docker network used for ingress traffic between Caddy and exposed app backends.";
 
     cloudflared = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-      };
-      tunnelId = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-      };
+      enable = mkBool true;
+      tunnelId = mkNullStr;
     };
 
     caddy = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-      };
-      image = mkOption {
-        type = types.str;
-        default = "caddy:latest";
-      };
-      ports = mkOption {
-        type = types.listOf types.str;
-        default = [
-          "80:80"
-          "443:443"
-          "443:443/udp"
-        ];
-      };
-      tunnelPort = mkOption {
-        type = types.port;
-        default = 8080;
-      };
-      openFirewall = mkOption {
-        type = types.bool;
-        default = true;
-      };
-      environment = mkOption {
-        type = types.attrsOf types.str;
-        default = { };
-      };
-      environmentFiles = mkOption {
-        type = types.listOf types.path;
-        default = [ ];
-      };
-      globalConfig = mkOption {
-        type = types.lines;
-        default = "";
-      };
-      extraHosts = mkOption {
-        type = types.lines;
-        default = "";
-        description = "Extra hand-written Caddy host handling that should live alongside the generated app hosts.";
-      };
-      publicExtraHosts = mkOption {
-        type = types.lines;
-        default = "";
-        description = "Like extraHosts, but also rendered in the HTTP block the Cloudflare Tunnel forwards to, so the hosts are reachable from outside the LAN. Use only for hosts meant to be public.";
-      };
-      extraVolumes = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-      };
+      enable = mkBool true;
+      image = mkStr "caddy:latest";
+      ports = mkOpt (types.listOf types.str) [
+        "80:80"
+        "443:443"
+        "443:443/udp"
+      ];
+      tunnelPort = mkOpt types.port 8080;
+      openFirewall = mkBool true;
+      environment = mkAttrs types.str;
+      environmentFiles = mkList types.path;
+      globalConfig = mkOpt types.lines "";
+      extraHosts =
+        mkOptDesc types.lines ""
+          "Extra hand-written Caddy host handling that should live alongside the generated app hosts.";
+      publicExtraHosts =
+        mkOptDesc types.lines ""
+          "Like extraHosts, but also rendered in the HTTP block the Cloudflare Tunnel forwards to, so the hosts are reachable from outside the LAN. Use only for hosts meant to be public.";
+      extraVolumes = mkList types.str;
     };
 
     smtp = {
-      host = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "SMTP host shared by homelab apps. Keep passwords in app-specific environmentFiles.";
-      };
-      port = mkOption {
-        type = types.nullOr types.port;
-        default = null;
-        description = "SMTP port shared by homelab apps.";
-      };
-      security = mkOption {
-        type = types.enum [
-          "starttls"
-          "force_tls"
-          "off"
-        ];
-        default = "starttls";
-        description = "SMTP transport mode shared by homelab apps.";
-      };
-      from = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "Default sender address for homelab apps that send mail.";
-      };
-      username = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "SMTP username shared by homelab apps. Keep passwords in app-specific environmentFiles.";
-      };
+      host = mkNullDesc types.str "SMTP host shared by homelab apps. Keep passwords in app-specific environmentFiles.";
+      port = mkNullDesc types.port "SMTP port shared by homelab apps.";
+      security = mkOptDesc (types.enum [
+        "starttls"
+        "force_tls"
+        "off"
+      ]) "starttls" "SMTP transport mode shared by homelab apps.";
+      from = mkNullDesc types.str "Default sender address for homelab apps that send mail.";
+      username = mkNullDesc types.str "SMTP username shared by homelab apps. Keep passwords in app-specific environmentFiles.";
     };
 
-    libraries = mkOption {
-      type = types.attrsOf libraryType;
-      default = { };
-    };
-
-    apps = mkOption {
-      type = types.attrsOf appType;
-      default = { };
-    };
-
+    libraries = mkAttrs libraryType;
+    apps = mkAttrs appType;
   };
 }

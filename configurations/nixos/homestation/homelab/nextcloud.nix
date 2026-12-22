@@ -15,16 +15,13 @@ in
     "z ${nextcloudDataDir} 0750 33 33 -"
   ];
 
-  homelab.caddy.extraHosts = ''
-    @nextcloud-aio host ${nextcloudAioHost}
-    handle @nextcloud-aio {
-      reverse_proxy https://nextcloud-aio-mastercontainer:8080 {
+  homelab.caddy.extraHosts =
+    cfg.lib.mkProxyHost "nextcloud-aio" nextcloudAioHost "https://nextcloud-aio-mastercontainer:8080"
+      ''
         transport http {
-          tls_insecure_skip_verify
-        }
-      }
-    }
-  '';
+              tls_insecure_skip_verify
+            }
+      '';
 
   homelab.apps.nextcloud = {
     expose = {
@@ -42,7 +39,6 @@ in
     };
 
     services.master = {
-      enable = true;
       # Intentionally unpinned: AIO reads its own image tag at runtime to derive the channel
       # for all child images it spawns, and its bundled watchtower self-updates the
       # mastercontainer. Pinning a digest breaks both mechanisms. See:
@@ -67,7 +63,6 @@ in
           target = "/mnt/docker-aio-config";
         }
         {
-          type = "bind";
           source = "/var/run/docker.sock";
           target = "/var/run/docker.sock";
           readOnly = true;

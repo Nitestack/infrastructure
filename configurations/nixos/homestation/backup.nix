@@ -8,7 +8,6 @@ let
   inherit (lib)
     concatMapStringsSep
     escapeShellArg
-    optionals
     unique
     ;
 
@@ -51,11 +50,6 @@ let
     monthly = 12;
   };
 
-  # Keep remote pruning disabled until the remote repository size and policy
-  # have been reviewed. Native Restic still checks every copied repository.
-  offsiteRetentionReviewed = false;
-  offsiteResticPrune = false;
-
   directPaths = [
     "${dataDir}/adventure-log/data"
     "${dataDir}/bookorbit/books"
@@ -66,177 +60,95 @@ let
   ];
 
   # Stage names are part of the snapshot format; keep them independent of list order.
-  mutableSources = [
-    {
-      path = "${dataDir}/caddy/data";
-      service = "docker-caddy.service";
-      stageName = "caddy-data";
-    }
-    {
-      path = "${dataDir}/caddy/config";
-      service = "docker-caddy.service";
-      stageName = "caddy-config";
-    }
-    {
-      path = "${dataDir}/beets/config";
-      service = "arion-beets.service";
-      stageName = "beets-config";
-    }
-    {
-      path = "${dataDir}/bookorbit/data";
-      service = "arion-bookorbit.service";
-      stageName = "bookorbit-data";
-    }
-    {
-      path = "${dataDir}/bookorbit/book-dock";
-      service = "arion-bookorbit.service";
-      stageName = "bookorbit-book-dock";
-    }
-    {
-      path = "${dataDir}/freshrss/data";
-      service = "arion-freshrss.service";
-      stageName = "freshrss-data";
-    }
-    {
-      path = "${dataDir}/freshrss/extensions";
-      service = "arion-freshrss.service";
-      stageName = "freshrss-extensions";
-    }
-    {
-      path = "${dataDir}/navidrome/data";
-      service = "arion-navidrome.service";
-      stageName = "navidrome-data";
-    }
-    {
-      path = "${dataDir}/pocket-id/data";
-      service = "arion-pocket-id.service";
-      stageName = "pocket-id-data";
-    }
-    {
-      path = "${dataDir}/paperless/data";
-      service = "arion-paperless.service";
-      stageName = "paperless-data";
-    }
-    {
-      path = "${dataDir}/paperless/media";
-      service = "arion-paperless.service";
-      stageName = "paperless-media";
-    }
-    {
-      path = "${dataDir}/prowlarr/data";
-      service = "arion-prowlarr.service";
-      stageName = "prowlarr-data";
-    }
-    {
-      path = "${dataDir}/rdtclient/db";
-      service = "arion-rdtclient.service";
-      stageName = "rdtclient-db";
-    }
-    {
-      path = "${dataDir}/shelfmark/config";
-      service = "arion-shelfmark.service";
-      stageName = "shelfmark-config";
-    }
-    {
-      path = "${dataDir}/vaultwarden/data";
-      service = "arion-vaultwarden.service";
-      stageName = "vaultwarden-data";
-    }
-    {
-      path = "${dataDir}/vikunja/db";
-      service = "arion-vikunja.service";
-      stageName = "vikunja-db";
-    }
-    {
-      path = "${dataDir}/wealthfolio/data";
-      service = "arion-wealthfolio.service";
-      stageName = "wealthfolio-data";
-    }
-    {
-      path = "${dataDir}/floppy/db";
-      service = "arion-floppy.service";
-      stageName = "floppy-db";
-    }
-    {
-      path = "${dataDir}/floppy/backups";
-      service = "arion-floppy.service";
-      stageName = "floppy-backups";
-    }
-    {
-      path = "${dataDir}/forgejo/data";
-      service = "arion-forgejo.service";
-      stageName = "forgejo-data";
-    }
-    {
-      path = "${dataDir}/home-assistant/config";
-      service = "arion-home-assistant.service";
-      stageName = "home-assistant-config";
-    }
-  ];
+  mkMutable =
+    app: subs:
+    map (sub: {
+      path = "${dataDir}/${app}/${sub}";
+      service = if app == "caddy" then "docker-caddy.service" else "homelab-${app}.service";
+      stageName = "${app}-${sub}";
+    }) subs;
+
+  mutableSources =
+    mkMutable "caddy" [
+      "data"
+      "config"
+    ]
+    ++ mkMutable "beets" [ "config" ]
+    ++ mkMutable "bookorbit" [
+      "data"
+      "book-dock"
+    ]
+    ++ mkMutable "freshrss" [
+      "data"
+      "extensions"
+    ]
+    ++ mkMutable "navidrome" [ "data" ]
+    ++ mkMutable "pocket-id" [ "data" ]
+    ++ mkMutable "paperless" [
+      "data"
+      "media"
+    ]
+    ++ mkMutable "prowlarr" [ "data" ]
+    ++ mkMutable "rdtclient" [ "db" ]
+    ++ mkMutable "shelfmark" [ "config" ]
+    ++ mkMutable "vaultwarden" [ "data" ]
+    ++ mkMutable "vikunja" [ "db" ]
+    ++ mkMutable "wealthfolio" [ "data" ]
+    ++ mkMutable "floppy" [
+      "db"
+      "backups"
+    ]
+    ++ mkMutable "forgejo" [ "data" ]
+    ++ mkMutable "home-assistant" [ "config" ];
 
   runtimeVolumes = [
     {
       volume = "audiomuse-ai_plugins-flask";
       destination = "audiomuse/plugins-flask";
-      service = "arion-audiomuse-ai.service";
+      service = "homelab-audiomuse-ai.service";
     }
     {
       volume = "audiomuse-ai_plugins-worker";
       destination = "audiomuse/plugins-worker";
-      service = "arion-audiomuse-ai.service";
+      service = "homelab-audiomuse-ai.service";
     }
   ];
 
-  postgresDumps = [
+  mkPgDump =
+    app: extra:
     {
+      container = "${app}-db";
+      database = app;
+      passwordFile = config.sops.secrets."${app}/db-password".path;
+      outputName = "postgres/${app}.sql.gz";
+      user = app;
+    }
+    // extra;
+
+  postgresDumps = [
+    (mkPgDump "adventure-log" {
       container = "adventurelog-db";
       database = "database";
-      passwordFile = config.sops.secrets."adventure-log/db-password".path;
-      outputName = "postgres/adventure-log.sql.gz";
       user = "adventure";
-    }
-    {
+    })
+    (mkPgDump "audiomuse-ai" {
       container = "audiomuse-postgres";
       database = "audiomusedb";
-      passwordFile = config.sops.secrets."audiomuse-ai/db-password".path;
       outputName = "postgres/audiomuse.sql.gz";
       user = "audiomuse";
-    }
-    {
-      container = "bookorbit-db";
-      database = "bookorbit";
-      passwordFile = config.sops.secrets."bookorbit/db-password".path;
-      outputName = "postgres/bookorbit.sql.gz";
-      user = "bookorbit";
-    }
-    {
+    })
+    (mkPgDump "bookorbit" { })
+    (mkPgDump "ente" {
       container = "ente-postgres";
       database = "ente_db";
-      passwordFile = config.sops.secrets."ente/db-password".path;
-      outputName = "postgres/ente.sql.gz";
       user = "pguser";
-    }
-    {
-      container = "forgejo-db";
-      database = "forgejo";
-      passwordFile = config.sops.secrets."forgejo/db-password".path;
-      outputName = "postgres/forgejo.sql.gz";
-      user = "forgejo";
-    }
-    {
+    })
+    (mkPgDump "forgejo" { })
+    (mkPgDump "immich" {
       container = "immich_postgres";
-      database = "immich";
-      passwordFile = config.sops.secrets."immich/db-password".path;
-      outputName = "postgres/immich.sql.gz";
       user = "postgres";
-    }
-    {
-      container = "paperless-db";
-      database = "paperless";
-      passwordFile = config.sops.secrets."paperless/db-password".path;
-      outputName = "postgres/paperless.sql.gz";
-      user = "paperless";
-    }
+    })
+    (mkPgDump "paperless" { })
   ];
 
   mutableServices = unique (
@@ -247,21 +159,42 @@ let
     path: "require_path ${escapeShellArg path}"
   ) directPaths;
 
-  stopServiceCommands = concatMapStringsSep "\n" (
-    service: "stop_service ${escapeShellArg service}"
+  requireServiceCommands = concatMapStringsSep "\n" (
+    service: "require_service ${escapeShellArg service}"
   ) mutableServices;
 
-  mutableSourceCommands = concatMapStringsSep "\n" (source: ''
-    capture_path \
-      ${escapeShellArg source.path} \
-      "$stage_dir/sources/${source.stageName}"
-  '') mutableSources;
+  mutablePathChecks = concatMapStringsSep "\n" (
+    source: "require_path ${escapeShellArg source.path}"
+  ) mutableSources;
 
-  runtimeVolumeCommands = concatMapStringsSep "\n" (volume: ''
-    capture_volume \
-      ${escapeShellArg volume.volume} \
-      ${escapeShellArg volume.destination}
-  '') runtimeVolumes;
+  runtimeVolumeChecks = concatMapStringsSep "\n" (
+    volume: "require_volume ${escapeShellArg volume.volume}"
+  ) runtimeVolumes;
+
+  # Stop, stage, and restart each service individually to minimize downtime.
+  stagePerServiceCommands = concatMapStringsSep "\n" (
+    service:
+    let
+      sources = builtins.filter (s: s.service == service) mutableSources;
+      volumes = builtins.filter (v: v.service == service) runtimeVolumes;
+      sourceCmds = concatMapStringsSep "\n" (source: ''
+        capture_path \
+          ${escapeShellArg source.path} \
+          "$stage_dir/sources/${source.stageName}"
+      '') sources;
+      volumeCmds = concatMapStringsSep "\n" (volume: ''
+        capture_volume \
+          ${escapeShellArg volume.volume} \
+          ${escapeShellArg volume.destination}
+      '') volumes;
+    in
+    lib.concatStringsSep "\n" (
+      [ "stop_service ${escapeShellArg service}" ]
+      ++ lib.optional (sourceCmds != "") sourceCmds
+      ++ lib.optional (volumeCmds != "") volumeCmds
+      ++ [ "restart_stopped_services" ]
+    )
+  ) mutableServices;
 
   postgresDumpCommands = concatMapStringsSep "\n" (dump: ''
     dump_postgres \
@@ -369,16 +302,40 @@ let
 
       ${postgresDumpCommands}
 
+      require_service() {
+        if ! systemctl cat "$1" >/dev/null 2>&1; then
+          die "required service unit is missing: $1"
+        fi
+      }
+
+      require_volume() {
+        local mountpoint
+        if ! mountpoint="$(docker volume inspect --format '{{.Mountpoint}}' "$1" 2>/dev/null)"; then
+          die "required Docker volume is missing: $1"
+        fi
+        if [[ ! -d "$mountpoint" ]]; then
+          die "Docker volume has no readable mountpoint: $1"
+        fi
+      }
+
       stop_service() {
         local service="$1"
 
-        if ! systemctl cat "$service" >/dev/null 2>&1; then
-          die "required service unit is missing: $service"
-        fi
         if systemctl is-active --quiet "$service"; then
           printf '%s\n' "$service" >>"$stopped_services_file"
           printf 'homestation backup: stopping %s\n' "$service" >&2
           systemctl stop "$service"
+        fi
+      }
+
+      restart_stopped_services() {
+        if [[ -s "$stopped_services_file" ]]; then
+          while IFS= read -r service; do
+            if ! systemctl start "$service"; then
+              die "could not restart $service; cleanup will retry"
+            fi
+          done <"$stopped_services_file"
+          : >"$stopped_services_file"
         fi
       }
 
@@ -411,18 +368,10 @@ let
         cp -a -- "$mountpoint"/. "$stage_dir/runtime/$destination"/
       }
 
-      ${stopServiceCommands}
-      ${mutableSourceCommands}
-      ${runtimeVolumeCommands}
-
-      if [[ -s "$stopped_services_file" ]]; then
-        while IFS= read -r service; do
-          if ! systemctl start "$service"; then
-            die "could not restart $service; cleanup will retry"
-          fi
-        done <"$stopped_services_file"
-        : >"$stopped_services_file"
-      fi
+      ${requireServiceCommands}
+      ${mutablePathChecks}
+      ${runtimeVolumeChecks}
+      ${stagePerServiceCommands}
 
       aio_master_container=nextcloud-aio-mastercontainer
       aio_borg_container=nextcloud-aio-borgbackup
@@ -740,7 +689,6 @@ let
     "--keep-monthly ${toString retention.monthly}"
   ];
 in
-assert !offsiteResticPrune || offsiteRetentionReviewed;
 {
   services.restic.backups = {
     local = {
@@ -771,7 +719,6 @@ assert !offsiteResticPrune || offsiteRetentionReviewed;
       passwordFile = offsiteResticPassword;
       rcloneConfigFile = oneDriveRcloneConfig;
       backupPrepareCommand = "${offsitePrepareScript}/bin/homestation-offsite-prepare";
-      pruneOpts = optionals offsiteResticPrune retentionOptions;
       runCheck = true;
       progressFps = resticProgressFps;
       timerConfig = null;

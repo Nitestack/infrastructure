@@ -16,7 +16,6 @@ in
   imports = [
     ./hardware-configuration.nix
 
-    inputs.arion.nixosModules.arion
     self.nixosModules.base
     self.nixosModules.bare-metal-only
     self.nixosModules.homelab
@@ -51,7 +50,6 @@ in
     ./homelab/vikunja.nix
     ./homelab/wealthfolio.nix
     ./loom.nix
-    ./protonmail-bridge.nix
     ./tailscale.nix
   ];
 
@@ -78,11 +76,8 @@ in
 
   # Virtualization
   virtualisation = {
-    arion.backend = "docker";
-    arion.package = inputs.arion.packages.${pkgs.stdenv.hostPlatform.system}.arion;
     oci-containers.backend = "docker";
     docker.autoPrune = {
-      enable = true;
       randomizedDelaySec = "1h";
       flags = [
         "--all"
@@ -103,7 +98,6 @@ in
     smtp = {
       host = "smtp.protonmail.ch";
       port = 587;
-      security = "starttls";
       from = "noreply@npham.de";
       username = "noreply@npham.de";
     };

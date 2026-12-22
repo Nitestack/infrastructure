@@ -15,11 +15,10 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "ghcr.io/seanmorley15/adventurelog-frontend:v0.14.0@sha256:b4c06458c3ec4b3f1e441716163b8aab616c75928ab7bfcc66b85caa75f0a4e7";
       containerName = "adventurelog-frontend";
       port = 3000;
-      dependsOn.server.condition = "service_started";
+      dependsOn.server = { };
 
       environment = {
         # Upstream explicitly sets port 8000 (gunicorn direct) for SSR server-to-server calls,
@@ -31,7 +30,6 @@ in
     };
 
     services.db = {
-      enable = true;
       image = "postgis/postgis:16-3.5@sha256:94146ac37bc61e2322f88016056c5920729cb8c64c8542ed590af8fc2abdac07";
       containerName = "adventurelog-db";
 
@@ -44,7 +42,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "db";
           target = "/var/lib/postgresql/data";
         }
@@ -52,11 +49,10 @@ in
     };
 
     services.server = {
-      enable = true;
       image = "ghcr.io/seanmorley15/adventurelog-backend:v0.14.0@sha256:23574a68f334daed02c9539cc8dad9219742f035b7a9067f0fa5acfa87db9d35";
       containerName = "adventurelog-backend";
       port = 80;
-      dependsOn.db.condition = "service_started";
+      dependsOn.db = { };
 
       environment = {
         PGHOST = "db";
@@ -95,7 +91,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/code/media";
         }

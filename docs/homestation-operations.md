@@ -6,8 +6,8 @@ how to declare services; this runbook explains how to operate the deployed host.
 
 ## Service model
 
-Each enabled `homelab.apps.<name>` entry becomes an Arion project and a systemd
-unit named `arion-<name>.service`. Underscores are normalized to hyphens. The
+Each enabled `homelab.apps.<name>` entry becomes a Docker Compose project and a systemd
+unit named `homelab-<name>.service`. Underscores are normalized to hyphens. The
 generated containers log to journald. Caddy is a generated OCI container, while
 Cloudflare Tunnel, AdGuard Home, and Tailscale are native NixOS services.
 Cockpit is also native, because it must see the host's systemd units. It serves
@@ -27,18 +27,18 @@ Run these on `homestation` when an app is unavailable:
 
 ```sh
 systemctl --failed
-systemctl list-units --type=service 'arion-*'
+systemctl list-units --type=service 'homelab-*'
 docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'
 ```
 
 Inspect one app by project name, for example Immich:
 
 ```sh
-systemctl status arion-immich
-journalctl -u arion-immich -b --no-pager
+systemctl status homelab-immich
+journalctl -u homelab-immich -b --no-pager
 ```
 
-Then inspect a specific container if the Arion unit does not reveal the cause:
+Then inspect a specific container if the Compose unit does not reveal the cause:
 
 ```sh
 docker logs immich_server

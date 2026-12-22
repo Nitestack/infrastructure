@@ -4,10 +4,8 @@
   ...
 }:
 let
+  cfg = config.homelab;
   username = config.meta.username;
-  userUid = config.users.users.${username}.uid;
-  userGid = config.ids.gids.users;
-  effectiveUid = if userUid != null then toString userUid else "1000";
 
   audiomusePlugin = pkgs.fetchurl {
     url = "https://github.com/NeptuneHub/AudioMuse-AI-NV-plugin/releases/download/v11/audiomuseai.ndp";
@@ -28,10 +26,9 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4";
       port = 4533;
-      runtime.user = "${effectiveUid}:${toString userGid}";
+      runtime.user = "${cfg.lib.userUid}:${cfg.lib.userGid}";
 
       environment = {
         ND_DEEZER_LANGUAGE = "en,de";
@@ -50,7 +47,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/data";
           owner = username;
@@ -63,7 +59,6 @@ in
           readOnly = true;
         }
         {
-          type = "bind";
           source = "${navidromePlugins}";
           target = "/data/plugins";
           readOnly = true;

@@ -19,12 +19,10 @@ in
   };
 
   homelab.apps.beets.services.main = {
-    enable = true;
     image = "linuxserver/beets:2.15.0@sha256:83cc57e302570cfb5d4ec88172e9b1d92f8b4972ef22ed2ef3b1ba540e710363";
 
     volumes = [
       {
-        type = "bind";
         source = "config";
         target = "/config";
         owner = username;
@@ -36,18 +34,15 @@ in
         target = "/music";
       }
       {
-        type = "bind";
         source = "${cfg.dataDir}/rdtclient/downloads";
         target = "/downloads";
       }
       {
-        type = "bind";
         source = renderedConfigPath;
         target = "/config/config.yaml";
         readOnly = true;
       }
       {
-        type = "bind";
         source = "${./classical.yaml}";
         target = "/config/classical.yaml";
         readOnly = true;

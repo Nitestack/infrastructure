@@ -451,7 +451,6 @@ in
 
     virtualisation.oci-containers.containers."caddy" = {
       image = cfg.caddy.image;
-      autoStart = true;
       ports = containerPorts;
       environment = cfg.caddy.environment;
       environmentFiles = cfg.caddy.environmentFiles;

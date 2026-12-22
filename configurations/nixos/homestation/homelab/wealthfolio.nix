@@ -15,7 +15,6 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "wealthfolio/wealthfolio:3.13.1@sha256:a51bf08440ec3c517b728e4d5a7d9134cc564e1749eec45bd4f0b7f39573336e";
       port = 8088;
 
@@ -35,7 +34,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/data";
           owner = username;

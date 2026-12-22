@@ -15,7 +15,6 @@ in
     };
 
     services.hub = {
-      enable = true;
       image = "henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2";
       port = 8090;
 
@@ -28,12 +27,10 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/beszel_data";
         }
         {
-          type = "bind";
           source = "socket";
           target = "/beszel_socket";
         }
@@ -53,7 +50,6 @@ in
     };
 
     services.agent = {
-      enable = true;
       image = "henrygd/beszel-agent-intel:0.21.2@sha256:4a08d383f2a61cde577f5769e258bb729a6fdd6e5e777bc866f1d3037443c85c";
 
       environment = {
@@ -66,23 +62,19 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "agent";
           target = "/var/lib/beszel-agent";
         }
         {
-          type = "bind";
           source = "socket";
           target = "/beszel_socket";
         }
         {
-          type = "bind";
           source = "/var/run/docker.sock";
           target = "/var/run/docker.sock";
           readOnly = true;
         }
         {
-          type = "bind";
           source = "/var/run/dbus/system_bus_socket";
           target = "/var/run/dbus/system_bus_socket";
           readOnly = true;
@@ -90,7 +82,6 @@ in
         {
           # USB-to-NVMe adapter (secondary storage); /mnt/backup must be mounted before the
           # agent container starts. Exposed to beszel for disk usage tracking.
-          type = "bind";
           source = "/mnt/backup/.beszel";
           target = "/extra-filesystems/sda__Backup";
           readOnly = true;

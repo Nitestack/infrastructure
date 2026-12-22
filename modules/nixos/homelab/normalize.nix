@@ -5,7 +5,7 @@
 }:
 let
   cfg = config.homelab;
-  homelabLib = import ./lib.nix { inherit cfg lib; };
+  homelabLib = import ./lib.nix { inherit cfg config lib; };
   enabledApps = lib.filterAttrs (_: app: app.enable) cfg.apps;
 
   enabledServicesForApp =

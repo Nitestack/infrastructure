@@ -1,14 +1,52 @@
 {
   config,
+  lib,
   ...
 }:
 let
   cfg = config.homelab;
   inherit (cfg.lib) appUrl;
 
-  domain = cfg.domain;
-  mkUrl = host: "https://${host}.${domain}";
-  adguardHomeUrl = "https://dns.${domain}";
+  appUrlVars =
+    lib.mapAttrs'
+      (envPrefix: appName: lib.nameValuePair "${envPrefix}_URL" (appUrl cfg.apps.${appName}))
+      {
+        AUDIOMUSE_AI = "audiomuse-ai";
+        ADVENTURE_LOG = "adventure-log";
+        BESZEL = "beszel";
+        BOOKORBIT = "bookorbit";
+        ENTE_AUTH = "ente";
+        FLOPPY = "floppy";
+        FORGEJO = "forgejo";
+        FRESHRSS = "freshrss";
+        GLANCE = "glance";
+        HOME_ASSISTANT = "home-assistant";
+        IMMICH = "immich";
+        IT_TOOLS = "it-tools";
+        NAVIDROME = "navidrome";
+        NEXTCLOUD = "nextcloud";
+        PAPERLESS = "paperless";
+        POCKET_ID = "pocket-id";
+        PROWLARR = "prowlarr";
+        RDTCLIENT = "rdtclient";
+        SHELFMARK = "shelfmark";
+        VAULTWARDEN = "vaultwarden";
+        WEALTHFOLIO = "wealthfolio";
+      };
+
+  secretMounts =
+    map
+      (name: {
+        source = config.sops.templates.${name}.path;
+        target = "/run/secrets/${lib.replaceStrings [ "-" ] [ "_" ] name}";
+        readOnly = true;
+      })
+      [
+        "glance-user"
+        "glance-password-hash"
+        "glance-secret"
+        "glance-github-api-token"
+      ];
 in
 {
   homelab.apps.glance = {
@@ -18,75 +56,28 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "glanceapp/glance:v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb";
       port = 8080;
 
-      environment = {
-        AUDIOMUSE_AI_URL = appUrl cfg.apps.audiomuse-ai;
-        ADGUARD_HOME_URL = adguardHomeUrl;
-        ADVENTURE_LOG_URL = appUrl cfg.apps.adventure-log;
-        BESZEL_URL = appUrl cfg.apps.beszel;
-        BOOKORBIT_URL = appUrl cfg.apps.bookorbit;
-        ENTE_AUTH_URL = appUrl cfg.apps.ente;
-        FLOPPY_URL = appUrl cfg.apps.floppy;
-        FORGEJO_URL = appUrl cfg.apps.forgejo;
-        FRESHRSS_URL = appUrl cfg.apps.freshrss;
-        GLANCE_URL = appUrl cfg.apps.glance;
-        HOME_ASSISTANT_URL = appUrl cfg.apps.home-assistant;
-        IMMICH_URL = appUrl cfg.apps.immich;
-        IT_TOOLS_URL = appUrl cfg.apps.it-tools;
-        NAVIDROME_URL = appUrl cfg.apps.navidrome;
-        NEXTCLOUD_URL = appUrl cfg.apps.nextcloud;
-        PAPERLESS_URL = appUrl cfg.apps.paperless;
-        POCKET_ID_URL = appUrl cfg.apps.pocket-id;
-        PROWLARR_URL = appUrl cfg.apps.prowlarr;
-        RDTCLIENT_URL = appUrl cfg.apps.rdtclient;
-        SHELFMARK_URL = appUrl cfg.apps.shelfmark;
-        VAULTWARDEN_URL = appUrl cfg.apps.vaultwarden;
-        WEALTHFOLIO_URL = appUrl cfg.apps.wealthfolio;
+      environment = appUrlVars // {
+        ADGUARD_HOME_URL = "https://dns.${cfg.domain}";
         # No backing homelab.apps entry exists for this service; keep the manual host.
-        ZEROBYTE_URL = mkUrl "backup";
+        ZEROBYTE_URL = "https://backup.${cfg.domain}";
       };
 
       volumes = [
         {
-          type = "bind";
           source = "${./.}";
           target = "/app/config";
           readOnly = true;
         }
         {
-          type = "bind";
           source = "/var/run/docker.sock";
           target = "/var/run/docker.sock";
           readOnly = true;
         }
-        {
-          type = "bind";
-          source = config.sops.templates."glance-user".path;
-          target = "/run/secrets/glance_user";
-          readOnly = true;
-        }
-        {
-          type = "bind";
-          source = config.sops.templates."glance-password-hash".path;
-          target = "/run/secrets/glance_password_hash";
-          readOnly = true;
-        }
-        {
-          type = "bind";
-          source = config.sops.templates."glance-secret".path;
-          target = "/run/secrets/glance_secret";
-          readOnly = true;
-        }
-        {
-          type = "bind";
-          source = config.sops.templates."glance-github-api-token".path;
-          target = "/run/secrets/glance_github_api_token";
-          readOnly = true;
-        }
-      ];
+      ]
+      ++ secretMounts;
     };
   };
 }

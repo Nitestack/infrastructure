@@ -6,7 +6,7 @@
     ./networking.nix
     ./state.nix
     ./adguard-home.nix
-    ./arion.nix
+    ./compose.nix
     ./caddy.nix
     ./cloudflared.nix
   ];

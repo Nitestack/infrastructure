@@ -15,7 +15,6 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "vikunja/vikunja:2.8.0";
       port = 3456;
 
@@ -36,14 +35,12 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "files";
           target = "/app/vikunja/files";
           owner = username;
           group = "users";
         }
         {
-          type = "bind";
           source = "db";
           target = "/db";
           owner = username;

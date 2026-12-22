@@ -8,17 +8,11 @@ let
   webAddress = "${cfg.lanAddress}:${toString webPort}";
 in
 {
-  homelab.caddy.extraHosts = ''
-    @dns host dns.${cfg.domain}
-    handle @dns {
-      reverse_proxy ${webAddress}
-    }
-  '';
+  homelab.caddy.extraHosts = cfg.lib.mkProxyHost "dns" "dns.${cfg.domain}" webAddress "";
 
   services.adguardhome = {
     enable = true;
     mutableSettings = false;
-    openFirewall = false;
     settings = {
       http.address = webAddress;
 
@@ -50,8 +44,6 @@ in
       filtering = {
         protection_enabled = true;
         filtering_enabled = true;
-        parental_enabled = false;
-        safe_search.enabled = false;
       };
 
       filters = [
@@ -77,8 +69,6 @@ in
 
     # Permit Docker containers to reach AdGuard's admin UI.
     # Do not expose port 3000 generally to the LAN.
-    extraInputRules = ''
-      iifname "br-*" tcp dport ${toString webPort} accept
-    '';
+    extraInputRules = cfg.lib.allowDockerBridgePort webPort;
   };
 }

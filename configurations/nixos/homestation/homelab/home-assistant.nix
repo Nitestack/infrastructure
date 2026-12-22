@@ -78,7 +78,6 @@ in
     };
 
     services.app = {
-      enable = true;
       image = "ghcr.io/home-assistant/home-assistant:2026.11.3@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847";
       inherit port;
       helpers.timezone = true;
@@ -86,18 +85,15 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "config";
           target = "/config";
         }
         {
-          type = "bind";
           source = "${configurationYaml}";
           target = "/config/configuration.yaml";
           readOnly = true;
         }
         {
-          type = "bind";
           source = config.sops.templates."home-assistant-secrets.yaml".path;
           target = "/config/secrets.yaml";
           readOnly = true;
@@ -135,7 +131,5 @@ in
 
   # Permit Caddy on Docker bridges to reach host-networked Home Assistant.
   # Do not expose port 8123 directly to the LAN.
-  networking.firewall.extraInputRules = ''
-    iifname "br-*" tcp dport ${toString port} accept
-  '';
+  networking.firewall.extraInputRules = cfg.lib.allowDockerBridgePort port;
 }

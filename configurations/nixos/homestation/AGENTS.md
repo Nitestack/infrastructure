@@ -2,7 +2,7 @@
 
 `homestation` is the NixOS server and the only host wiring the reusable
 `modules/nixos/homelab/` API. App definitions live under `homelab/`; the
-generated Arion projects, Caddy ingress, DNS rewrites, and Cloudflare Tunnel
+generated Compose stacks, Caddy ingress, DNS rewrites, and Cloudflare Tunnel
 configuration are outputs of that source.
 
 ## Service Changes

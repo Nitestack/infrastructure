@@ -15,7 +15,6 @@ in
     };
 
     services.web = {
-      enable = true;
       containerName = "floppy";
       image = "ghcr.io/dannyvfilms/floppy:26.12.10@sha256:df04ef1417a176eb86ff3a0e5c875c4fe167f997003c1772fd9073a19e84255e";
       port = 8000;
@@ -41,12 +40,10 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "db";
           target = "/floppy/db";
         }
         {
-          type = "bind";
           source = "backups";
           target = "/floppy/backups";
         }
@@ -54,8 +51,6 @@ in
     };
 
     services.redis = {
-      enable = true;
-      containerName = "floppy-redis";
       image = "redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
       command = [
         "redis-server"

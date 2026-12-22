@@ -18,7 +18,6 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "ghcr.io/calibrain/shelfmark:v1.8.0@sha256:6a7a7976b907a2a551a29cf5ac6e2d95d5335465d6d3d9ef9591899bd534e895";
       port = 8084;
 
@@ -64,12 +63,10 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "${cfg.dataDir}/bookorbit/book-dock";
           target = "/bookorbit-bookdock";
         }
         {
-          type = "bind";
           source = "config";
           target = "/config";
           owner = username;
@@ -78,7 +75,6 @@ in
         {
           # Target must match rdtclient's internal container path (/data/downloads) so that
           # shelfmark can resolve the exact paths rdtclient reports for completed downloads.
-          type = "bind";
           source = "${cfg.dataDir}/rdtclient/downloads";
           target = "/data/downloads";
         }

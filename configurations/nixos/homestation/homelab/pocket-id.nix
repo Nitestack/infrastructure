@@ -14,7 +14,6 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "pocketid/pocket-id:v3.2.0@sha256:991ce5abd0f42214ae9f1d988860bcf86e3bdfec0abd9c6236fcba8e3719cba1";
       port = 1411;
 
@@ -51,7 +50,6 @@ in
       # written by v2 need a one-time `chown -R`; see docs/homestation-pocket-id.md.
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/app/data";
           owner = "65532";
@@ -59,7 +57,6 @@ in
         }
         {
           # Regenerable: GeoLite database, default avatars, upgrade tool.
-          type = "bind";
           source = "cache";
           target = "/app/cache";
           owner = "65532";

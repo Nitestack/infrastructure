@@ -16,8 +16,6 @@ in
     };
 
     services.app = {
-      enable = true;
-      containerName = "bookorbit-app";
       image = "ghcr.io/bookorbit/bookorbit:3.13.0@sha256:35efa51e56a50dc37df2d864da497395f3900cf8dd747ce8d8dc12e721b3d898";
       port = 3000;
       dependsOn.db.condition = "service_healthy";
@@ -61,21 +59,18 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/data";
           owner = username;
           group = "users";
         }
         {
-          type = "bind";
           source = "books";
           target = "/books";
           owner = username;
           group = "users";
         }
         {
-          type = "bind";
           source = "book-dock";
           target = "/book-dock";
           owner = username;
@@ -85,8 +80,6 @@ in
     };
 
     services.db = {
-      enable = true;
-      containerName = "bookorbit-db";
       image = "pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d";
 
       environment = {
@@ -99,26 +92,12 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "db";
           target = "/var/lib/postgresql/data";
         }
       ];
 
-      healthcheck = {
-        test = [
-          "CMD"
-          "pg_isready"
-          "-U"
-          "bookorbit"
-          "-d"
-          "bookorbit"
-        ];
-        interval = "10s";
-        timeout = "5s";
-        retries = 10;
-        startPeriod = "20s";
-      };
+      healthcheck = cfg.lib.pgHealthcheck "bookorbit" "bookorbit";
     };
   };
 }

@@ -563,26 +563,26 @@ as described above.
 | --- | --- | --- | --- |
 | Caddy data | `caddy-data` | `/var/lib/homelab/caddy/data` | `docker-caddy.service` |
 | Caddy config | `caddy-config` | `/var/lib/homelab/caddy/config` | `docker-caddy.service` |
-| Beets config | `beets-config` | `/var/lib/homelab/beets/config` | `arion-beets.service` |
-| BookOrbit app data | `bookorbit-data` | `/var/lib/homelab/bookorbit/data` | `arion-bookorbit.service` |
-| BookOrbit Book Dock | `bookorbit-book-dock` | `/var/lib/homelab/bookorbit/book-dock` | `arion-bookorbit.service` |
-| BookOrbit library | direct path | `/var/lib/homelab/bookorbit/books` | `arion-bookorbit.service` |
-| FreshRSS data | `freshrss-data` | `/var/lib/homelab/freshrss/data` | `arion-freshrss.service` |
-| FreshRSS extensions | `freshrss-extensions` | `/var/lib/homelab/freshrss/extensions` | `arion-freshrss.service` |
-| Navidrome data | `navidrome-data` | `/var/lib/homelab/navidrome/data` | `arion-navidrome.service` |
-| Pocket ID data | `pocket-id-data` | `/var/lib/homelab/pocket-id/data` | `arion-pocket-id.service` |
-| Prowlarr data | `prowlarr-data` | `/var/lib/homelab/prowlarr/data` | `arion-prowlarr.service` |
-| RdtClient database | `rdtclient-db` | `/var/lib/homelab/rdtclient/db` | `arion-rdtclient.service` |
-| Shelfmark config | `shelfmark-config` | `/var/lib/homelab/shelfmark/config` | `arion-shelfmark.service` |
-| Vaultwarden data | `vaultwarden-data` | `/var/lib/homelab/vaultwarden/data` | `arion-vaultwarden.service` |
-| Vikunja database | `vikunja-db` | `/var/lib/homelab/vikunja/db` | `arion-vikunja.service` |
-| Wealthfolio data | `wealthfolio-data` | `/var/lib/homelab/wealthfolio/data` | `arion-wealthfolio.service` |
-| Floppy database | `floppy-db` | `/var/lib/homelab/floppy/db` | `arion-floppy.service` |
-| Floppy backups | `floppy-backups` | `/var/lib/homelab/floppy/backups` | `arion-floppy.service` |
-| Forgejo data | `forgejo-data` | `/var/lib/homelab/forgejo/data` | `arion-forgejo.service` |
-| Home Assistant config | `home-assistant-config` | `/var/lib/homelab/home-assistant/config` | `arion-home-assistant.service` |
-| Paperless data | `paperless-data` | `/var/lib/homelab/paperless/data` | `arion-paperless.service` |
-| Paperless media and documents | `paperless-media` | `/var/lib/homelab/paperless/media` | `arion-paperless.service` |
+| Beets config | `beets-config` | `/var/lib/homelab/beets/config` | `homelab-beets.service` |
+| BookOrbit app data | `bookorbit-data` | `/var/lib/homelab/bookorbit/data` | `homelab-bookorbit.service` |
+| BookOrbit Book Dock | `bookorbit-book-dock` | `/var/lib/homelab/bookorbit/book-dock` | `homelab-bookorbit.service` |
+| BookOrbit library | direct path | `/var/lib/homelab/bookorbit/books` | `homelab-bookorbit.service` |
+| FreshRSS data | `freshrss-data` | `/var/lib/homelab/freshrss/data` | `homelab-freshrss.service` |
+| FreshRSS extensions | `freshrss-extensions` | `/var/lib/homelab/freshrss/extensions` | `homelab-freshrss.service` |
+| Navidrome data | `navidrome-data` | `/var/lib/homelab/navidrome/data` | `homelab-navidrome.service` |
+| Pocket ID data | `pocket-id-data` | `/var/lib/homelab/pocket-id/data` | `homelab-pocket-id.service` |
+| Prowlarr data | `prowlarr-data` | `/var/lib/homelab/prowlarr/data` | `homelab-prowlarr.service` |
+| RdtClient database | `rdtclient-db` | `/var/lib/homelab/rdtclient/db` | `homelab-rdtclient.service` |
+| Shelfmark config | `shelfmark-config` | `/var/lib/homelab/shelfmark/config` | `homelab-shelfmark.service` |
+| Vaultwarden data | `vaultwarden-data` | `/var/lib/homelab/vaultwarden/data` | `homelab-vaultwarden.service` |
+| Vikunja database | `vikunja-db` | `/var/lib/homelab/vikunja/db` | `homelab-vikunja.service` |
+| Wealthfolio data | `wealthfolio-data` | `/var/lib/homelab/wealthfolio/data` | `homelab-wealthfolio.service` |
+| Floppy database | `floppy-db` | `/var/lib/homelab/floppy/db` | `homelab-floppy.service` |
+| Floppy backups | `floppy-backups` | `/var/lib/homelab/floppy/backups` | `homelab-floppy.service` |
+| Forgejo data | `forgejo-data` | `/var/lib/homelab/forgejo/data` | `homelab-forgejo.service` |
+| Home Assistant config | `home-assistant-config` | `/var/lib/homelab/home-assistant/config` | `homelab-home-assistant.service` |
+| Paperless data | `paperless-data` | `/var/lib/homelab/paperless/data` | `homelab-paperless.service` |
+| Paperless media and documents | `paperless-media` | `/var/lib/homelab/paperless/media` | `homelab-paperless.service` |
 
 For one selected target, restore to `RESTORE_ROOT`, stop only its unit, move
 the current target aside, and move the verified restored directory into place:
@@ -590,7 +590,7 @@ the current target aside, and move the verified restored directory into place:
 ```sh
 restore_application_data() {
   local target='/var/lib/homelab/navidrome/data'
-  local unit='arion-navidrome.service'
+  local unit='homelab-navidrome.service'
   local restored_path="$RESTORE_ROOT/<path-restored-from-the-snapshot>"
   local timestamp
   local previous
@@ -702,7 +702,7 @@ sudo test -f /mnt/backup/borg/config
 Open the AIO interface, select its **Backup and restore** page, point it at
 `/mnt/backup`, provide the escrowed AIO passphrase, and follow
 the supported restore flow. This restores Nextcloud through AIO without
-replacing unrelated Arion services or their data. Start and verify the
+replacing unrelated Compose services or their data. Start and verify the
 Nextcloud service before removing any pre-restore AIO state.
 
 After recovery, disable AIO's native daily backup schedule again before

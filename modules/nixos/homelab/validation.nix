@@ -16,9 +16,6 @@ let
 
   cfg = config.homelab;
   internal = cfg._internal;
-  hasPublicApps = builtins.any (app: app.expose.mode == "public") (
-    builtins.attrValues internal.enabledApps
-  );
 
   invalidAppNames = filter (appName: builtins.match "[a-zA-Z0-9_-]+" appName == null) (
     attrNames cfg.apps
@@ -116,63 +113,54 @@ let
       serviceName:
       let
         service = services.${serviceName};
+        mkVolAssert = predicate: message: {
+          assertion = builtins.all predicate service.volumes;
+          inherit message;
+        };
+        prefix = "homelab.apps.${appName}.services.${serviceName}";
       in
       [
         {
           assertion = builtins.all (dep: builtins.hasAttr dep services) (attrNames service.dependsOn);
-          message = "homelab.apps.${appName}.services.${serviceName}.dependsOn references a missing service.";
+          message = "${prefix}.dependsOn references a missing service.";
         }
-        {
-          assertion = builtins.all (volume: volume.type != "bind" || volume.source != null) service.volumes;
-          message = "homelab.apps.${appName}.services.${serviceName}.volumes: bind volumes require `source` to be set.";
-        }
-        {
-          assertion = builtins.all (
-            volume:
-            volume.type != "library"
-            || (volume.library != null && builtins.hasAttr volume.library cfg.libraries)
-          ) service.volumes;
-          message = "homelab.apps.${appName}.services.${serviceName}.volumes: library volumes require `library` to reference a name defined in `homelab.libraries`.";
-        }
-        {
-          assertion = builtins.all (volume: volume.type != "volume" || volume.volume != null) service.volumes;
-          message = "homelab.apps.${appName}.services.${serviceName}.volumes: volume-type volumes require `volume` to be set.";
-        }
-        {
-          assertion = builtins.all (
-            volume:
-            volume.type != "bind"
-            || volume.source == null
-            || lib.hasPrefix "/" volume.source
-            || (!lib.hasPrefix ".." volume.source && !lib.hasInfix "/.." volume.source)
-          ) service.volumes;
-          message = "homelab.apps.${appName}.services.${serviceName}.volumes contains a relative bind source that escapes the app data directory.";
-        }
-        {
-          assertion = builtins.all (
-            volume:
-            volume.type != "bind"
-            || volume.source == null
-            || (
-              !lib.hasPrefix "/" volume.source
-              || (volume.owner == "root" && volume.group == "root" && volume.mode == "0755")
-            )
-          ) service.volumes;
-          message = "homelab.apps.${appName}.services.${serviceName}.volumes sets owner/group/mode on an absolute bind source, but only relative bind sources are managed by the module.";
-        }
+        (mkVolAssert (
+          v: v.type != "bind" || v.source != null
+        ) "${prefix}.volumes: bind volumes require `source` to be set.")
+        (mkVolAssert
+          (v: v.type != "library" || (v.library != null && builtins.hasAttr v.library cfg.libraries))
+          "${prefix}.volumes: library volumes require `library` to reference a name defined in `homelab.libraries`."
+        )
+        (mkVolAssert (
+          v: v.type != "volume" || v.volume != null
+        ) "${prefix}.volumes: volume-type volumes require `volume` to be set.")
+        (mkVolAssert (
+          v:
+          v.type != "bind"
+          || v.source == null
+          || lib.hasPrefix "/" v.source
+          || (!lib.hasPrefix ".." v.source && !lib.hasInfix "/.." v.source)
+        ) "${prefix}.volumes contains a relative bind source that escapes the app data directory.")
+        (mkVolAssert
+          (
+            v:
+            v.type != "bind"
+            || v.source == null
+            || !lib.hasPrefix "/" v.source
+            || (v.owner == "root" && v.group == "root" && v.mode == "0755")
+          )
+          "${prefix}.volumes sets owner/group/mode on an absolute bind source, but only relative bind sources are managed by the module."
+        )
         {
           assertion =
-            let
-              overlap = builtins.filter (
-                cap: builtins.elem cap service.privileges.capabilities.drop
-              ) service.privileges.capabilities.add;
-            in
-            overlap == [ ];
-          message = "homelab.apps.${appName}.services.${serviceName} has the same capability in both privileges.capabilities.add and .drop.";
+            builtins.filter (
+              cap: builtins.elem cap service.privileges.capabilities.drop
+            ) service.privileges.capabilities.add == [ ];
+          message = "${prefix} has the same capability in both privileges.capabilities.add and .drop.";
         }
         {
           assertion = service.privileges.networkMode == null || service.networks == [ ];
-          message = "homelab.apps.${appName}.services.${serviceName} cannot set both privileges.networkMode and networks.";
+          message = "${prefix} cannot set both privileges.networkMode and networks.";
         }
       ]
     ) (attrNames services)
@@ -204,8 +192,8 @@ in
         message = "homelab.smtp requires host, port, from, and username to be set together.";
       }
       {
-        assertion = config.virtualisation.arion.backend == "docker";
-        message = "homelab requires virtualisation.arion.backend = \"docker\".";
+        assertion = config.virtualisation.docker.enable;
+        message = "homelab requires virtualisation.docker.enable = true.";
       }
       {
         assertion = invalidAppNames == [ ];
@@ -221,15 +209,11 @@ in
       }
       {
         assertion = duplicateProjectNames == [ ];
-        message = "homelab has duplicate generated Arion project names after normalization: ${concatStringsSep ", " duplicateProjectNames}.";
+        message = "homelab has duplicate generated Compose project names after normalization: ${concatStringsSep ", " duplicateProjectNames}.";
       }
       {
         assertion = duplicateContainerNames == [ ];
         message = "homelab has duplicate generated container names after normalization: ${concatStringsSep ", " duplicateContainerNames}.";
-      }
-      {
-        assertion = !hasPublicApps || (cfg.cloudflared.enable && cfg.cloudflared.tunnelId != null);
-        message = "homelab public apps require cloudflared.enable and cloudflared.tunnelId to be set.";
       }
     ]
     ++ appAssertions

@@ -22,12 +22,9 @@ in
     };
   };
 
-  homelab.caddy.publicExtraHosts = ''
-    @ente-museum host ${enteApiHost}
-    handle @ente-museum {
-      reverse_proxy ${cfg.lib.serviceUrl "ente" "museum"}
-    }
-  '';
+  homelab.caddy.publicExtraHosts =
+    cfg.lib.mkProxyHost "ente-museum" enteApiHost (cfg.lib.serviceUrl "ente" "museum")
+      "";
 
   homelab.apps.ente = {
     expose = {
@@ -37,9 +34,7 @@ in
     };
 
     services.web = {
-      enable = true;
       image = "ghcr.io/ente/web:latest@sha256:cf71ce7644bd8b401034fe14c61578cc6cf88ff6250974cc783053e2fb15a915";
-      containerName = "ente-web";
       port = 3003;
 
       environment = {
@@ -48,9 +43,7 @@ in
     };
 
     services.museum = {
-      enable = true;
       image = "ghcr.io/ente/server:171e334ee4bd9c0ac3d9515fe072f65ce9ca5013@sha256:5018ec3558acec229cc621799d61b91841f5f27f70c1d066dc7c5983c531cf90";
-      containerName = "ente-museum";
       port = 8080;
       networks = [ cfg.ingressNetwork ];
 
@@ -58,7 +51,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = renderedMuseumConfigPath;
           target = "/museum.yaml";
           readOnly = true;
@@ -82,9 +74,7 @@ in
     };
 
     services.postgres = {
-      enable = true;
       image = "postgres:15@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd";
-      containerName = "ente-postgres";
 
       environment = {
         POSTGRES_USER = "pguser";
@@ -95,7 +85,6 @@ in
 
       volumes = [
         {
-          type = "bind";
           source = "db";
           target = "/var/lib/postgresql/data";
         }

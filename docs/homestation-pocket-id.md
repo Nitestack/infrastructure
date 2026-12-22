@@ -26,13 +26,13 @@ There is no in-place rollback from v3. Upstream guide:
 2. Stop the app and hand the existing data to the new user:
 
    ```sh
-   sudo systemctl stop arion-pocket-id.service
+   sudo systemctl stop homelab-pocket-id.service
    sudo chown -R 65532:65532 /var/lib/homelab/pocket-id/data
    ```
 
 3. Switch to the configuration with the v3 image. On first start Pocket ID
    downloads its upgrade tool from GitHub and returns `503` until the
-   migration finishes. Check `journalctl -u arion-pocket-id.service` for
+   migration finishes. Check `journalctl -u homelab-pocket-id.service` for
    duplicate e-mail addresses, which v3 reports as errors.
 4. After a successful start, remove `EMAIL_API_KEY_EXPIRATION_ENABLED` from
    the app environment if it is still set. v3 only reads it on the first start

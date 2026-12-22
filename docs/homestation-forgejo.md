@@ -67,7 +67,7 @@ clone URLs work without specifying a port.
 
 ## Backup and recovery
 
-The local Restic pipeline stops `arion-forgejo.service` to stage
+The local Restic pipeline stops `homelab-forgejo.service` to stage
 `/var/lib/homelab/forgejo/data` (`forgejo-data`, including Git repositories and
 LFS objects) and creates a logical PostgreSQL dump at
 `postgres/forgejo.sql.gz` before replicating offsite to OneDrive. See

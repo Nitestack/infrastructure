@@ -10,7 +10,7 @@ public contract is documented in `docs/homelab-services.md`.
   names, container names, paths, and helper URLs.
 - `validation.nix` contains evaluation-time assertions.
 - `state.nix` creates persistent directories and permissions with tmpfiles.
-- `arion.nix`, `networking.nix`, and `caddy.nix` render container and ingress
+- `compose.nix`, `networking.nix`, and `caddy.nix` render container and ingress
   behaviour; `cloudflared.nix` and `adguard-home.nix` integrate native services.
 
 When changing the API, an assertion, or networking/Caddy/DNS behaviour:

@@ -15,11 +15,7 @@
       ...
     }:
     let
-      homelabArionRegressions = import ../../checks/homelab-arion-regressions.nix {
-        inherit inputs pkgs;
-        system = pkgs.stdenv.hostPlatform.system;
-      };
-      homestationBackupRegressions = import ../../checks/local-backup-regressions.nix {
+      homelabRegressions = import ../../checks/homelab-regressions.nix {
         inherit inputs pkgs;
         system = pkgs.stdenv.hostPlatform.system;
       };
@@ -67,8 +63,7 @@
         '';
       };
 
-      checks.homelab-arion-regressions = homelabArionRegressions;
-      checks.homestation-backup-regressions = homestationBackupRegressions;
+      checks.homelab-regressions = homelabRegressions;
       apps.check = {
         type = "app";
         program = lib.getExe config.packages.check;

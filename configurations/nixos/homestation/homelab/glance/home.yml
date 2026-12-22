@@ -319,9 +319,6 @@
             paperless-tika:
               name: Tika
               parent: paperless
-            paperless-imap-relay:
-              name: IMAP Relay
-              parent: paperless
             pocket-id:
               name: Pocket ID
               icon: di:pocket-id

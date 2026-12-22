@@ -84,7 +84,7 @@ Because `home.nhanph.am` is reachable through Cloudflare Tunnel:
      the entry from `/var/lib/homelab/home-assistant/config/ip_bans.yaml` and
      restart the service:
      ```sh
-     sudo systemctl restart arion-home-assistant.service
+     sudo systemctl restart homelab-home-assistant.service
      ```
 
 ## Outgoing mail (SMTP)
@@ -154,7 +154,7 @@ manual installation is needed:
 
 ## Backup and recovery
 
-The local Restic pipeline stops `arion-home-assistant.service` (with a 30s stop
+The local Restic pipeline stops `homelab-home-assistant.service` (with a 30s stop
 grace period so SQLite cleanly flushes its WAL) and stages
 `/var/lib/homelab/home-assistant/config` as `home-assistant-config` before
 replicating offsite to OneDrive. This covers `.storage/`, `home-assistant_v2.db`,

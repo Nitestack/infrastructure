@@ -27,12 +27,10 @@ homelab = {
     };
 
     services.web = {
-      enable = true;
       image = "ghcr.io/paperless-ngx/paperless-ngx:latest";
       port = 8000;
       volumes = [
         {
-          type = "bind";
           source = "data";
           target = "/usr/src/paperless/data";
         }
@@ -196,7 +194,7 @@ special value `"@"` resolves to the bare `domain`.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `enable` | bool | `false` | Enable the service |
+| `enable` | bool | `true` | Enable the service |
 | `containerName` | string\|null | `null` | Override the generated container name when an app requires a fixed externally known name |
 | `image` | string | none | Container image |
 | `port` | int\|null | `null` | Main backend port used for app ingress when this service is the target service |
@@ -410,10 +408,10 @@ At evaluation time, `validation.nix` adds runtime assertions:
 - A capability may not appear in both `privileges.capabilities.add` and
   `privileges.capabilities.drop`
 - `homelab.smtp` is either unset or has host, port, from, and username together
-- The homelab module requires Arion's Docker backend
+- The homelab module requires `virtualisation.docker.enable = true`
 - Generated Caddy requires native `services.caddy` to remain disabled
 - Exposed hostnames must be globally unique
-- Generated Arion project names must remain unique after `_` to `-` normalization
+- Generated Compose project names must remain unique after `_` to `-` normalization
 - Generated container names must remain unique after `_` to `-` normalization
 
 ---
