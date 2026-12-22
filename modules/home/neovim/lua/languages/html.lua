@@ -2,19 +2,23 @@
 -- │ HTML                                                    │
 -- ╰─────────────────────────────────────────────────────────╯
 
-return utils.plugin.get_language_spec({
-  treesitter = {
-    "html",
+---@type LazySpec
+return {
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = { ensure_installed = { "html" } },
   },
-  lsp = {
-    servers = {
-      html = {},
-      emmet_language_server = {},
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        html = {},
+        emmet_language_server = {},
+      },
     },
   },
-  formatter = {
-    formatters_by_ft = {
-      ["html"] = { "prettierd" },
-    },
+  {
+    "stevearc/conform.nvim",
+    opts = { formatters_by_ft = { html = { "prettierd" } } },
   },
-})
+}

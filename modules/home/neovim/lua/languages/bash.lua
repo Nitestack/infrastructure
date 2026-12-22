@@ -2,21 +2,22 @@
 -- │ Bash                                                    │
 -- ╰─────────────────────────────────────────────────────────╯
 
-return utils.plugin.get_language_spec({
-  lsp = {
-    servers = {
-      bashls = {},
-    },
+---@type LazySpec
+return {
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = { ensure_installed = { "bash" } },
   },
-  linter = {
-    linters_by_ft = {
-      ["sh"] = { "shellcheck" },
-    },
+  {
+    "neovim/nvim-lspconfig",
+    opts = { servers = { bashls = {} } },
   },
-  formatter = {
-    formatters_by_ft = {
-      ["sh"] = { "shfmt" },
-    },
+  {
+    "mfussenegger/nvim-lint",
+    opts = { linters_by_ft = { sh = { "shellcheck" } } },
   },
-  treesitter = { "bash" },
-})
+  {
+    "stevearc/conform.nvim",
+    opts = { formatters_by_ft = { sh = { "shfmt" } } },
+  },
+}

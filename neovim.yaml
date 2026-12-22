@@ -7,9 +7,7 @@ base: lua51
 globals:
   vim:
     any: true
-  core:
-    any: true
-  utils:
-    any: true
   LazyVim:
+    any: true
+  Snacks:
     any: true

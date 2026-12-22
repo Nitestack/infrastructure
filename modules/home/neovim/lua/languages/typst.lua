@@ -2,23 +2,24 @@
 -- │ Typst                                                   │
 -- ╰─────────────────────────────────────────────────────────╯
 
-return utils.plugin.get_language_spec({
-  lsp = {
-    servers = {
-      tinymist = {
-        offset_encoding = "utf-8",
-        settings = {
-          exportPdf = "onType",
+---@type LazySpec
+return {
+  { import = "lazyvim.plugins.extras.lang.typst" },
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        tinymist = {
+          offset_encoding = "utf-8",
+          settings = {
+            exportPdf = "onType",
+          },
         },
       },
     },
   },
-  formatter = {
-    formatters_by_ft = {
-      ["bib"] = { "bibtex-tidy" },
-    },
+  {
+    "stevearc/conform.nvim",
+    opts = { formatters_by_ft = { bib = { "bibtex-tidy" } } },
   },
-  plugins = {
-    { import = "lazyvim.plugins.extras.lang.typst" },
-  },
-})
+}

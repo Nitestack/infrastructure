@@ -2,23 +2,21 @@
 -- │ Neovim Config                                           │
 -- ╰─────────────────────────────────────────────────────────╯
 
--- ── Globals ─────────────────────────────────────────────────────────
----@class utils
-_G.utils = require("utils")
----@class core
-_G.core = require("core")
+vim.filetype.add({
+  extension = {
+    mdx = "markdown",
+  },
+  filename = {
+    [".eslintrc.json"] = "jsonc",
+    [".npmignore"] = "ignore",
+  },
+  pattern = {
+    ["tsconfig*.json"] = "jsonc",
+    ["tsconfig.tsbuildinfo"] = "json",
+  },
+})
 
-_G.core.map = utils.mappings.map
-_G.core.lazy_map = utils.mappings.lazy_map
-_G.core.auto_cmds = utils.cmds.auto_cmds
-_G.core.user_cmds = utils.cmds.user_cmds
-
--- ── Filetypes ───────────────────────────────────────────────────────
-vim.filetype.add(core.filetypes)
-
--- ── Plugins ─────────────────────────────────────────────────────────
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-
 if not vim.uv.fs_stat(lazypath) then
   local out = vim.fn.system({
     "git",
@@ -38,15 +36,28 @@ if not vim.uv.fs_stat(lazypath) then
     os.exit(1)
   end
 end
--- Add lazy to the `runtimepath`, this allows us to `require` it.
 vim.opt.rtp:prepend(lazypath)
+
+local kind_icons = require("config.icons").padded_kinds()
 
 require("lazy").setup({
   spec = {
     {
       "LazyVim/LazyVim",
       import = "lazyvim.plugins",
-      opts = core.config.lazyvim,
+      opts = {
+        colorscheme = "catppuccin-nvim",
+        icons = {
+          dap = {
+            Stopped = { " ", "DapStopped", "Visual" },
+            Breakpoint = { " ", "DapBreakpoint" },
+            BreakpointCondition = { " ", "DapBreakpointCondition" },
+            BreakpointRejected = { " ", "DapBreakpointRejected" },
+            LogPoint = { " ", "DapLogPoint" },
+          },
+          kinds = kind_icons,
+        },
+      },
     },
     { import = "languages" },
     { import = "plugins" },
@@ -57,10 +68,10 @@ require("lazy").setup({
   },
   defaults = {
     lazy = true,
-    version = false, -- always use the latest git commit
+    version = false,
   },
   install = {
-    colorscheme = { core.config.ui.theme, "habamax" },
+    colorscheme = { "catppuccin-nvim", "habamax" },
   },
   checker = {
     enabled = true,
@@ -73,9 +84,6 @@ require("lazy").setup({
     rtp = {
       disabled_plugins = {
         "gzip",
-        -- "matchit",
-        -- "matchparen",
-        -- "netrwPlugin", -- Needed for spell checking files
         "tarPlugin",
         "tohtml",
         "tutor",

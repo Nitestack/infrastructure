@@ -1,44 +1,50 @@
----@diagnostic disable: missing-parameter
-return utils.plugin.with_extensions({
+---@type LazySpec
+return {
   {
     "Nitestack/comment-box.nvim",
     dependencies = "folke/ts-comments.nvim",
-    keys = core.lazy_map({
-      [{ "n", "v" }] = {
-        ["b"] = {
-          function()
-            require("comment-box").llbox()
-          end,
-          desc = "Box Title",
-        },
-        ["t"] = {
-          function()
-            require("comment-box").llline()
-          end,
-          desc = "Titled Line",
-        },
-        ["d"] = {
-          function()
-            require("comment-box").dbox()
-          end,
-          desc = "Remove a box",
-        },
+    keys = {
+      {
+        "<leader>hb",
+        function()
+          require("comment-box").llbox()
+        end,
+        mode = { "n", "v" },
+        desc = "Box Title",
       },
-      n = {
-        ["l"] = {
-          function()
-            require("comment-box").line()
-          end,
-          desc = "Simple Line",
-        },
+      {
+        "<leader>ht",
+        function()
+          require("comment-box").llline()
+        end,
+        mode = { "n", "v" },
+        desc = "Titled Line",
       },
-    }, {
-      prefix = "<leader>h",
-    }),
+      {
+        "<leader>hd",
+        function()
+          require("comment-box").dbox()
+        end,
+        mode = { "n", "v" },
+        desc = "Remove a box",
+      },
+      {
+        "<leader>hl",
+        function()
+          require("comment-box").line()
+        end,
+        mode = "n",
+        desc = "Simple Line",
+      },
+    },
     opts = {},
   },
-}, {
-  which_key = {
-    { "<leader>h", group = "headers", mode = { "n", "v" } },
+  {
+    "folke/which-key.nvim",
+    opts = {
+      spec = {
+        { "<leader>h", group = "headers", mode = { "n", "v" } },
+      },
+    },
   },
-})
+}

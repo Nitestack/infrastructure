@@ -2,10 +2,9 @@
 -- │ Icons                                                   │
 -- ╰─────────────────────────────────────────────────────────╯
 
----@class core.icons
 local M = {}
 
-M.kind = {
+M.kinds = {
   Array = "",
   Boolean = "",
   Class = "",
@@ -42,18 +41,10 @@ M.kind = {
   Variable = "",
 }
 
-M.ui = {
-  Ellipsis = "",
-  LineLeft = "▏",
-  Tab = "󰌒",
-}
-
-M.dap = {
-  Breakpoint = "",
-  BreakpointCondition = "",
-  BreakpointRejected = "",
-  LogPoint = "",
-  Stopped = "",
-}
+function M.padded_kinds()
+  return vim.tbl_map(function(icon)
+    return icon .. " "
+  end, M.kinds)
+end
 
 return M

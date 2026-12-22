@@ -1,4 +1,5 @@
-return utils.plugin.with_extensions({
+---@type LazySpec
+return {
   {
     "nvim-treesitter/nvim-treesitter",
     dependencies = {
@@ -6,27 +7,32 @@ return utils.plugin.with_extensions({
       "RRethy/nvim-treesitter-endwise",
     },
     opts = {
-      -- configure vim-matchup
       matchup = {
         enable = true,
         disable_virtual_text = true,
       },
-      -- configure nvim-treesitter-endwise
       endwise = {
         enable = true,
       },
-    },
-  },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    opts = {
-      ensure_installed = core.config.plugins.treesitter,
+      ensure_installed = {
+        "asm",
+        "c",
+        "diff",
+        "query",
+        "regex",
+        "git_config",
+        "git_rebase",
+        "gitattributes",
+        "gitcommit",
+        "gitignore",
+        "ssh_config",
+        "ini",
+        "xml",
+        "desktop",
+        "python",
+        "toml",
+      },
     },
   },
   { import = "lazyvim.plugins.extras.ui.treesitter-context" },
-}, {
-  catppuccin = {
-    treesitter_context = true,
-    treesitter = true,
-  },
-})
+}
