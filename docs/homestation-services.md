@@ -39,10 +39,6 @@ hostname.
 | Floppy | Public `track.nhanph.am` | Media tracking | [`floppy.nix`](../configurations/nixos/homestation/homelab/floppy.nix) |
 | Forgejo | Public `git.nhanph.am` | Git forge (Actions disabled; Pocket ID SSO, Git over SSH on port 2222) | [`forgejo.nix`](../configurations/nixos/homestation/homelab/forgejo.nix), [runbook](homestation-forgejo.md) |
 
-Glance also links to `backup.nhanph.am`, but no corresponding homelab app is
-declared in this repository. Its ownership and operation are therefore outside
-this inventory.
-
 Glance auth secrets (user, password hash, secret key) and the GitHub token are
 not passed as environment variables: Docker Compose interpolates `$` sequences
 in `env_file` values, which corrupts bcrypt password hashes. They are rendered
