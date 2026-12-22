@@ -20,11 +20,6 @@
     nixos-unified.url = "github:srid/nixos-unified";
     # Flake Parts
     flake-parts.url = "github:hercules-ci/flake-parts";
-    # Arion
-    arion = {
-      url = "github:hercules-ci/arion";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # sops-nix
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -80,11 +75,8 @@
       url = "github:Nitestack/agent-playbook";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # llm-agents.nix
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # llm-agents.nix (keep its own nixpkgs for cache.numtide.com binary cache hits)
+    llm-agents.url = "github:numtide/llm-agents.nix";
     # Loom
     loom.url = "github:Nitestack/loom";
     # Spicetify
