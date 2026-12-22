@@ -1,11 +1,16 @@
 # ╭──────────────────────────────────────────────────────────╮
 # │ Interactive Only Configuration                           │
 # ╰──────────────────────────────────────────────────────────╯
+{ pkgs, ... }:
 {
-  imports = [
-    ../shared/system/interactive-only.nix
+  environment.systemPackages = with pkgs; [
+    caddy
+    python3
+
+    ansible
+    ffmpeg
+    rclone
   ];
 
-  # ── Programs ──────────────────────────────────────────────────────────
-  programs.java.enable = true;
+  programs.gnupg.agent.pinentryPackage = pkgs.pinentry-gnome3;
 }

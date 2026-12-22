@@ -16,17 +16,13 @@ let
   host = "cockpit.${cfg.domain}";
 in
 {
-  homelab.caddy.extraHosts = ''
-    @cockpit host ${host}
-    handle @cockpit {
-      reverse_proxy ${cfg.lanAddress}:${toString port}
-    }
-  '';
+  homelab.caddy.extraHosts =
+    cfg.lib.mkProxyHost "cockpit" host "${cfg.lanAddress}:${toString port}"
+      "";
 
   services.cockpit = {
     enable = true;
     inherit port;
-    openFirewall = false;
     # Cockpit rejects WebSocket connections from origins it does not know.
     allowed-origins = [ "https://${host}" ];
     # Caddy terminates TLS and forwards plain HTTP.
@@ -37,7 +33,5 @@ in
     };
   };
 
-  networking.firewall.extraInputRules = ''
-    iifname "br-*" tcp dport ${toString port} accept
-  '';
+  networking.firewall.extraInputRules = cfg.lib.allowDockerBridgePort port;
 }

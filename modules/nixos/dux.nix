@@ -3,19 +3,13 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   programs = {
-    dux-shell = {
-      enable = true;
-      systemd.enable = true;
-    };
+    dux-shell.enable = true;
     dux-files = {
       enable = true;
       systemd.enable = true;
       portal.enable = true;
     };
-    dux-search = {
-      enable = true;
-      systemd.enable = true;
-    };
+    dux-search.enable = true;
     dux-calendar = {
       enable = true;
       systemd.enable = true;

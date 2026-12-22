@@ -20,8 +20,6 @@ in
     self.nixosModules.base
     self.nixosModules.interactive-only
     self.nixosModules.loom
-
-    ./loom.nix
   ];
   wsl = {
     enable = true;
@@ -36,22 +34,24 @@ in
     };
   };
 
-  programs.gnupg.agent.pinentryPackage = pkgs.pinentry-gnome3;
-
   # Packages
-  environment.systemPackages = [
-    (pkgs.writeShellScriptBin "clip.exe" ''
-      exec /mnt/c/Windows/System32/clip.exe "$@"
-    '')
-    (pkgs.writeShellScriptBin "powershell.exe" ''
-      exec /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe "$@"
-    '')
-    (pkgs.writeShellScriptBin "explorer.exe" ''
-      exec /mnt/c/Windows/explorer.exe "$@"
-    '')
-    pkgs.glab
-    self.packages.${pkgs.stdenv.hostPlatform.system}.twg
-  ];
+  environment.systemPackages =
+    lib.mapAttrsToList
+      (
+        name: target:
+        pkgs.writeShellScriptBin name ''
+          exec ${target} "$@"
+        ''
+      )
+      {
+        "clip.exe" = "/mnt/c/Windows/System32/clip.exe";
+        "powershell.exe" = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe";
+        "explorer.exe" = "/mnt/c/Windows/explorer.exe";
+      }
+    ++ [
+      pkgs.glab
+      self.packages.${pkgs.stdenv.hostPlatform.system}.twg
+    ];
 
   systemd.tmpfiles.rules = [
     "d /usr/bin 0755 root root - -"

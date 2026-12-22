@@ -11,19 +11,13 @@ let
   remotePort = 7413;
 in
 {
-  homelab.caddy.extraHosts = ''
-    @loom host ${host}
-    handle @loom {
-      reverse_proxy ${cfg.lanAddress}:${toString remotePort} {
-        header_up X-Forwarded-Host {host}
-      }
-    }
-  '';
+  homelab.caddy.extraHosts =
+    cfg.lib.mkProxyHost "loom" host "${cfg.lanAddress}:${toString remotePort}"
+      "header_up X-Forwarded-Host {host}";
 
   services.loom = {
     control = {
       enable = true;
-      minFreeGiB = 1;
       followRepo = "Nitestack/loom";
       hostListen = {
         address = cfg.lanAddress;
@@ -55,7 +49,5 @@ in
     };
   };
 
-  networking.firewall.extraInputRules = ''
-    iifname "br-*" tcp dport ${toString remotePort} accept
-  '';
+  networking.firewall.extraInputRules = cfg.lib.allowDockerBridgePort remotePort;
 }

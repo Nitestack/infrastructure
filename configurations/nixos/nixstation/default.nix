@@ -31,8 +31,6 @@ in
     self.nixosModules.interactive-only
     self.nixosModules.loom
 
-    ./loom.nix
-
     self.nixosModules.audio
     self.nixosModules.backlight
     self.nixosModules.davinci-resolve
@@ -52,7 +50,6 @@ in
       refreshRate = 144;
       position = {
         x = 0;
-        y = 0;
       };
       backlight = {
         i2cBus = "i2c-7";
@@ -66,7 +63,6 @@ in
       refreshRate = 200;
       position = {
         x = dp2Width;
-        y = 0;
       };
       isDefault = true;
       backlight = {
@@ -110,7 +106,6 @@ in
       allowedTCPPorts = [
         57621 # Spotify: sync local tracks from fs with mobile devices in the same network
       ];
-      allowedUDPPorts = [ 5353 ]; # Spotify: enables discovery of Spotify Connect devices
     };
     interfaces.enp8s0.wakeOnLan.enable = true;
   };
@@ -123,10 +118,7 @@ in
   ];
 
   # Services
-  programs = {
-    gnupg.agent.pinentryPackage = pkgs.pinentry-gnome3;
-    virt-manager.enable = true;
-  };
+  programs.virt-manager.enable = true;
 
   # Virtualization
   virtualisation = {
@@ -156,7 +148,6 @@ in
 
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
     settings.General.Experimental = true;
   };
 }

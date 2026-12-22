@@ -16,6 +16,12 @@ in
     self.nixosModules.boot
   ];
 
+  # Keep builds and GC from starving desktop UI, games, or homelab services.
+  nix = {
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
+  };
+
   # User Groups
   users.users.${meta.username}.extraGroups = [ "networkmanager" ];
 
