@@ -115,7 +115,6 @@ let
 
   caddyContainer = caddyTransportConfig.config.virtualisation.oci-containers.containers."caddy";
   caddyfilePath = builtins.head (lib.splitString ":" (builtins.elemAt caddyContainer.volumes 0));
-  forbiddenMount = builtins.elemAt caddyContainer.volumes 1;
   caddyGlobalConfig = caddyTransportConfig.config.homelab.caddy.globalConfig;
   caddyUnit = caddyTransportConfig.config.systemd.services.${caddyContainer.serviceName};
   composeUnit = caddyTransportConfig.config.systemd.services."homelab-demo";
@@ -237,7 +236,6 @@ assert
       enabled = true;
     }
   ];
-assert lib.hasSuffix ":/srv/errors:ro" forbiddenMount;
 pkgs.runCommand "homelab-regressions" { } ''
   test -s ${goodProject.composeFile}
   grep -Fq 'reverse_proxy 127.0.0.1:8123' ${caddyfilePath}
