@@ -105,9 +105,13 @@ in
             "root"
             "@wheel"
           ];
-          substituters = [ "https://cache.numtide.com" ];
+          substituters = [
+            "https://cache.numtide.com"
+            "https://aix.cachix.org"
+          ];
           trusted-public-keys = [
             "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+            "aix.cachix.org-1:c0IW+eWOy52koB+dxrz2g7hGHOqwgjZya9G5kXql7uc="
           ];
           auto-optimise-store = true;
         };
