@@ -19,8 +19,8 @@ in
     cfg.lib.mkProxyHost "nextcloud-aio" nextcloudAioHost "https://nextcloud-aio-mastercontainer:8080"
       ''
         transport http {
-              tls_insecure_skip_verify
-            }
+          tls_insecure_skip_verify
+        }
       '';
 
   homelab.apps.nextcloud = {

@@ -50,57 +50,63 @@ let
   ];
 
   caddyTransportConfig = mkSystem [
-    {
-      homelab = baseHomelab // {
-        cloudflared.tunnelId = "test-tunnel";
-        apps = {
-          demo = {
-            expose = {
-              mode = "public";
-              host = "demo";
+    (
+      { config, ... }:
+      {
+        homelab = baseHomelab // {
+          caddy.extraHosts =
+            config.homelab.lib.mkProxyHost "extra" "extra.example.test" "127.0.0.1:9999"
+              "header_up X-Test 1";
+          cloudflared.tunnelId = "test-tunnel";
+          apps = {
+            demo = {
+              expose = {
+                mode = "public";
+                host = "demo";
+              };
+              services.web = {
+                image = "demo:latest";
+                port = 443;
+              };
             };
-            services.web = {
-              image = "demo:latest";
-              port = 443;
+            demo_apex = {
+              expose = {
+                mode = "public";
+                host = "@";
+                targetService = "web";
+              };
+              services.web = {
+                image = "demo:latest";
+                port = 80;
+              };
             };
-          };
-          demo_apex = {
-            expose = {
-              mode = "public";
-              host = "@";
-              targetService = "web";
+            demo_private = {
+              expose = {
+                mode = "private";
+                host = "private1";
+                targetService = "web";
+              };
+              services.web = {
+                image = "demo:latest";
+                port = 8080;
+              };
             };
-            services.web = {
-              image = "demo:latest";
-              port = 80;
-            };
-          };
-          demo_private = {
-            expose = {
-              mode = "private";
-              host = "private1";
-              targetService = "web";
-            };
-            services.web = {
-              image = "demo:latest";
-              port = 8080;
-            };
-          };
-          demo_host = {
-            expose = {
-              mode = "public";
-              host = "hostapp";
-            };
-            services.web = {
-              image = "demo:latest";
-              port = 8123;
-              privileges.networkMode = "host";
+            demo_host = {
+              expose = {
+                mode = "public";
+                host = "hostapp";
+              };
+              services.web = {
+                image = "demo:latest";
+                port = 8123;
+                privileges.networkMode = "host";
+              };
             };
           };
         };
-      };
-      services.adguardhome.enable = true;
-    }
+        services.adguardhome.enable = true;
+      }
+    )
   ];
 
   goodProject = goodConfig.config.homelab._composeProjects.demo;
@@ -235,6 +241,8 @@ assert lib.hasSuffix ":/srv/errors:ro" forbiddenMount;
 pkgs.runCommand "homelab-regressions" { } ''
   test -s ${goodProject.composeFile}
   grep -Fq 'reverse_proxy 127.0.0.1:8123' ${caddyfilePath}
+  grep -Fq 'reverse_proxy 127.0.0.1:9999 {' ${caddyfilePath}
+  ! grep -Eq 'reverse_proxy [^ ]+\{' ${caddyfilePath}
   grep -Fq 'servers :8080' ${caddyfilePath}
   grep -Fq 'trusted_proxies static private_ranges' ${caddyfilePath}
   grep -Fq 'error 403' ${caddyfilePath}

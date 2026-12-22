@@ -120,10 +120,13 @@ in
     @${name} host ${host}
     handle @${name} {
       reverse_proxy ${upstream}${
-        lib.optionalString (extra != "") ''
-          {
-              ${extra}
-            }''
+        lib.optionalString (extra != "") (
+          " {\n"
+          + lib.concatStringsSep "\n" (
+            map (line: "    " + line) (lib.filter (line: line != "") (lib.splitString "\n" extra))
+          )
+          + "\n  }"
+        )
       }
     }
   '';
