@@ -6,8 +6,10 @@
 }:
 let
   inherit (lib)
+    concatLists
     concatMapStringsSep
     escapeShellArg
+    mapAttrsToList
     unique
     ;
 
@@ -17,38 +19,28 @@ let
   localResticRepository = "/mnt/backup/restic/homestation";
   nextcloudAioBackupDirectory = "/mnt/backup";
   nextcloudAioRepository = "${nextcloudAioBackupDirectory}/borg";
+  aioMasterContainer = "nextcloud-aio-mastercontainer";
+  aioBorgContainer = "nextcloud-aio-borgbackup";
 
   oneDriveRemote = "onedrive";
-  oneDriveResticPath = "backups/homestation/restic";
-  oneDriveAioPath = "backups/homestation/nextcloud-aio-borg";
-  oneDriveResticRepository = "rclone:${oneDriveRemote}:${oneDriveResticPath}";
-  oneDriveAioRepository = "${oneDriveRemote}:${oneDriveAioPath}";
+  oneDriveResticRepository = "rclone:${oneDriveRemote}:backups/homestation/restic";
+  oneDriveAioRepository = "${oneDriveRemote}:backups/homestation/nextcloud-aio-borg";
 
   localResticPassword = config.sops.secrets."backup/restic-password".path;
   offsiteResticPassword = config.sops.secrets."backup/offsite-restic-password".path;
-  # sops-nix re-renders its secrets on every switch and reboot, but rclone rotates
-  # the OneDrive refresh token inside its config. The live config therefore
-  # persists in a state directory: it is seeded from sops once, then only rclone
-  # writes it. Re-rendering the sops copy would restore an aging token.
+  # sops-nix re-renders secrets on every switch/reboot, but rclone rotates the
+  # OneDrive refresh token inside its config. Keep the live copy in StateDirectory
+  # seeded once from sops so switches don't roll back the rotated token.
   oneDriveRcloneConfigSeed = config.sops.secrets."backup/onedrive-rclone-config".path;
   offsiteStateDirectory = "homestation-offsite";
   oneDriveRcloneConfig = "/var/lib/${offsiteStateDirectory}/rclone.conf";
 
-  # Under systemd restic prints no progress unless asked; one status line every
-  # 30 seconds keeps runs observable in the journal without flooding it.
   resticProgressFps = 1.0 / 30;
-
   localBackupRuntimeDirectory = "/run/restic-backups-local";
   localBackupStagingDirectory = "/mnt/backup/.local-backup-staging";
   stoppedServicesFile = "${localBackupRuntimeDirectory}/stopped-services";
   aioPauseMarker = "${localBackupRuntimeDirectory}/aio-paused";
   aioOperationTimeoutSeconds = 8 * 60 * 60;
-
-  retention = {
-    daily = 7;
-    weekly = 4;
-    monthly = 12;
-  };
 
   directPaths = [
     "${dataDir}/adventure-log/data"
@@ -68,38 +60,41 @@ let
       stageName = "${app}-${sub}";
     }) subs;
 
-  mutableSources =
-    mkMutable "caddy" [
+  mutableSourceDirs = {
+    caddy = [
       "data"
       "config"
-    ]
-    ++ mkMutable "beets" [ "config" ]
-    ++ mkMutable "bookorbit" [
+    ];
+    beets = [ "config" ];
+    bookorbit = [
       "data"
       "book-dock"
-    ]
-    ++ mkMutable "freshrss" [
+    ];
+    freshrss = [
       "data"
       "extensions"
-    ]
-    ++ mkMutable "navidrome" [ "data" ]
-    ++ mkMutable "pocket-id" [ "data" ]
-    ++ mkMutable "paperless" [
+    ];
+    navidrome = [ "data" ];
+    pocket-id = [ "data" ];
+    paperless = [
       "data"
       "media"
-    ]
-    ++ mkMutable "prowlarr" [ "data" ]
-    ++ mkMutable "rdtclient" [ "db" ]
-    ++ mkMutable "shelfmark" [ "config" ]
-    ++ mkMutable "vaultwarden" [ "data" ]
-    ++ mkMutable "vikunja" [ "db" ]
-    ++ mkMutable "wealthfolio" [ "data" ]
-    ++ mkMutable "floppy" [
+    ];
+    prowlarr = [ "data" ];
+    rdtclient = [ "db" ];
+    shelfmark = [ "config" ];
+    vaultwarden = [ "data" ];
+    vikunja = [ "db" ];
+    wealthfolio = [ "data" ];
+    floppy = [
       "db"
       "backups"
-    ]
-    ++ mkMutable "forgejo" [ "data" ]
-    ++ mkMutable "home-assistant" [ "config" ];
+    ];
+    forgejo = [ "data" ];
+    home-assistant = [ "config" ];
+  };
+
+  mutableSources = concatLists (mapAttrsToList mkMutable mutableSourceDirs);
 
   runtimeVolumes = [
     {
@@ -155,21 +150,43 @@ let
     map (source: source.service) mutableSources ++ map (volume: volume.service) runtimeVolumes
   );
 
+  dockerFieldFn = ''
+    docker_field() {
+      docker inspect --format "$1" "$2" 2>/dev/null || true
+    }
+  '';
+
+  assertAioPausedForReplication = ''
+    if [[ ! -e "$aio_pause_marker" ]]; then
+      die "AIO pause is not owned by the local backup run"
+    fi
+    if [[ "$(docker_field '{{.State.Paused}}' ${aioMasterContainer})" != "true" ]]; then
+      die "AIO mastercontainer is not paused"
+    fi
+    if [[ "$(docker_field '{{.State.Status}}' ${aioBorgContainer})" != "exited" ]]; then
+      die "AIO Borg container is active"
+    fi
+    if [[ ! -f "$aio_repository/config" ]]; then
+      die "local AIO Borg repository is unavailable"
+    fi
+  '';
+
   directPathChecks = concatMapStringsSep "\n" (
     path: "require_path ${escapeShellArg path}"
   ) directPaths;
-
   requireServiceCommands = concatMapStringsSep "\n" (
     service: "require_service ${escapeShellArg service}"
   ) mutableServices;
-
   mutablePathChecks = concatMapStringsSep "\n" (
     source: "require_path ${escapeShellArg source.path}"
   ) mutableSources;
-
   runtimeVolumeChecks = concatMapStringsSep "\n" (
     volume: "require_volume ${escapeShellArg volume.volume}"
   ) runtimeVolumes;
+  postgresDumpCommands = concatMapStringsSep "\n" (
+    dump:
+    "dump_postgres ${escapeShellArg dump.container} ${escapeShellArg dump.database} ${escapeShellArg dump.user} ${escapeShellArg dump.passwordFile} \"$stage_dir/${dump.outputName}\""
+  ) postgresDumps;
 
   # Stop, stage, and restart each service individually to minimize downtime.
   stagePerServiceCommands = concatMapStringsSep "\n" (
@@ -177,43 +194,24 @@ let
     let
       sources = builtins.filter (s: s.service == service) mutableSources;
       volumes = builtins.filter (v: v.service == service) runtimeVolumes;
-      sourceCmds = concatMapStringsSep "\n" (source: ''
-        capture_path \
-          ${escapeShellArg source.path} \
-          "$stage_dir/sources/${source.stageName}"
-      '') sources;
-      volumeCmds = concatMapStringsSep "\n" (volume: ''
-        capture_volume \
-          ${escapeShellArg volume.volume} \
-          ${escapeShellArg volume.destination}
-      '') volumes;
     in
     lib.concatStringsSep "\n" (
       [ "stop_service ${escapeShellArg service}" ]
-      ++ lib.optional (sourceCmds != "") sourceCmds
-      ++ lib.optional (volumeCmds != "") volumeCmds
+      ++ map (s: "capture_path ${escapeShellArg s.path} \"$stage_dir/sources/${s.stageName}\"") sources
+      ++ map (v: "capture_volume ${escapeShellArg v.volume} ${escapeShellArg v.destination}") volumes
       ++ [ "restart_stopped_services" ]
     )
   ) mutableServices;
 
-  postgresDumpCommands = concatMapStringsSep "\n" (dump: ''
-    dump_postgres \
-      ${escapeShellArg dump.container} \
-      ${escapeShellArg dump.database} \
-      ${escapeShellArg dump.user} \
-      ${escapeShellArg dump.passwordFile} \
-      "$stage_dir/${dump.outputName}"
-  '') postgresDumps;
-
   prepareScript = pkgs.writeShellApplication {
     name = "homestation-backup-prepare";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.docker
-      pkgs.gnugrep
-      pkgs.gzip
-      pkgs.systemd
-      pkgs.util-linux
+    runtimeInputs = with pkgs; [
+      coreutils
+      docker
+      gnugrep
+      gzip
+      systemd
+      util-linux
     ];
     text = ''
       stage_dir=${escapeShellArg localBackupStagingDirectory}
@@ -227,7 +225,7 @@ let
         printf 'homestation backup: %s\n' "$*" >&2
         exit 1
       }
-
+      ${dockerFieldFn}
       if ! mountpoint --quiet -- /mnt/backup; then
         die "backup filesystem is not mounted at /mnt/backup"
       fi
@@ -243,32 +241,30 @@ let
       : >"$stopped_services_file"
 
       require_path() {
-        if [[ ! -e "$1" ]]; then
-          die "backup source is missing: $1"
-        fi
+        [[ -e "$1" ]] || die "backup source is missing: $1"
+      }
+      require_service() {
+        systemctl cat "$1" >/dev/null 2>&1 || die "required service unit is missing: $1"
+      }
+      volume_mountpoint() {
+        local mp
+        mp="$(docker volume inspect --format '{{.Mountpoint}}' "$1" 2>/dev/null)" ||
+          die "required Docker volume is missing: $1"
+        [[ -d "$mp" ]] || die "Docker volume has no readable mountpoint: $1"
+        printf '%s\n' "$mp"
+      }
+      require_volume() {
+        volume_mountpoint "$1" >/dev/null
       }
 
-      ${directPathChecks}
-
       dump_postgres() {
-        local container="$1"
-        local database="$2"
-        local user="$3"
-        local dump_password_file="$4"
-        local output="$5"
-        local temporary_output="''${output}.partial"
-        local password
-        local pgpass_password
+        local container="$1" database="$2" user="$3" dump_password_file="$4" output="$5"
+        local temporary_output="''${output}.partial" password pgpass_password
 
-        if ! docker inspect "$container" >/dev/null 2>&1; then
-          die "PostgreSQL container $container is missing"
-        fi
-        if [[ "$(docker inspect --format '{{.State.Running}}' "$container")" != "true" ]]; then
+        docker inspect "$container" >/dev/null 2>&1 || die "PostgreSQL container $container is missing"
+        [[ "$(docker_field '{{.State.Running}}' "$container")" == "true" ]] ||
           die "PostgreSQL container $container is not running"
-        fi
-        if [[ ! -r "$dump_password_file" ]]; then
-          die "PostgreSQL password file is unavailable for $container"
-        fi
+        [[ -r "$dump_password_file" ]] || die "PostgreSQL password file is unavailable for $container"
 
         password="$(<"$dump_password_file")"
         pgpass_password=''${password//\\/\\\\}
@@ -285,14 +281,8 @@ let
           trap cleanup_password_file EXIT
           cat >"$password_file"
           PGPASSFILE="$password_file" pg_dump \
-            --no-password \
-            --clean \
-            --if-exists \
-            --no-owner \
-            --no-privileges \
-            --format=plain \
-            --username="$1" \
-            --dbname="$2"
+            --no-password --clean --if-exists --no-owner --no-privileges \
+            --format=plain --username="$1" --dbname="$2"
         ' -- "$user" "$database" | gzip --stdout >"$temporary_output"; then
           rm -f -- "$temporary_output"
           die "PostgreSQL logical dump failed for $container"
@@ -300,27 +290,8 @@ let
         mv -- "$temporary_output" "$output"
       }
 
-      ${postgresDumpCommands}
-
-      require_service() {
-        if ! systemctl cat "$1" >/dev/null 2>&1; then
-          die "required service unit is missing: $1"
-        fi
-      }
-
-      require_volume() {
-        local mountpoint
-        if ! mountpoint="$(docker volume inspect --format '{{.Mountpoint}}' "$1" 2>/dev/null)"; then
-          die "required Docker volume is missing: $1"
-        fi
-        if [[ ! -d "$mountpoint" ]]; then
-          die "Docker volume has no readable mountpoint: $1"
-        fi
-      }
-
       stop_service() {
         local service="$1"
-
         if systemctl is-active --quiet "$service"; then
           printf '%s\n' "$service" >>"$stopped_services_file"
           printf 'homestation backup: stopping %s\n' "$service" >&2
@@ -331,18 +302,14 @@ let
       restart_stopped_services() {
         if [[ -s "$stopped_services_file" ]]; then
           while IFS= read -r service; do
-            if ! systemctl start "$service"; then
-              die "could not restart $service; cleanup will retry"
-            fi
+            systemctl start "$service" || die "could not restart $service; cleanup will retry"
           done <"$stopped_services_file"
           : >"$stopped_services_file"
         fi
       }
 
       capture_path() {
-        local source="$1"
-        local destination="$2"
-
+        local source="$1" destination="$2"
         require_path "$source"
         if [[ -d "$source" ]]; then
           install -d -m 0700 -- "$destination"
@@ -354,70 +321,43 @@ let
       }
 
       capture_volume() {
-        local volume="$1"
-        local destination="$2"
         local mountpoint
-
-        if ! mountpoint="$(docker volume inspect --format '{{.Mountpoint}}' "$volume" 2>/dev/null)"; then
-          die "required Docker volume is missing: $volume"
-        fi
-        if [[ ! -d "$mountpoint" ]]; then
-          die "Docker volume has no readable mountpoint: $volume"
-        fi
-        install -d -m 0700 -- "$stage_dir/runtime/$destination"
-        cp -a -- "$mountpoint"/. "$stage_dir/runtime/$destination"/
+        mountpoint="$(volume_mountpoint "$1")"
+        install -d -m 0700 -- "$stage_dir/runtime/$2"
+        cp -a -- "$mountpoint"/. "$stage_dir/runtime/$2"/
       }
 
+      ${directPathChecks}
+      ${postgresDumpCommands}
       ${requireServiceCommands}
       ${mutablePathChecks}
       ${runtimeVolumeChecks}
       ${stagePerServiceCommands}
 
-      aio_master_container=nextcloud-aio-mastercontainer
-      aio_borg_container=nextcloud-aio-borgbackup
-
       wait_for_aio_borg() {
-        local previous_id="$1"
-        local previous_started_at="$2"
-        local operation="$3"
-        local deadline="$4"
-        local current_id=""
-        local current_started_at=""
-        local state=""
-        local exit_code=""
+        local previous_id="$1" previous_started_at="$2" operation="$3" deadline="$4"
+        local current_id="" current_started_at="" state="" exit_code=""
 
         while :; do
-          current_id="$(docker inspect --format '{{.Id}}' "$aio_borg_container" 2>/dev/null || true)"
-          current_started_at="$(docker inspect --format '{{.State.StartedAt}}' "$aio_borg_container" 2>/dev/null || true)"
-          if [[
-            -n "$current_id"
-            && (
-              "$current_id" != "$previous_id"
-              || "$current_started_at" != "$previous_started_at"
-            )
-          ]]; then
+          current_id="$(docker_field '{{.Id}}' ${aioBorgContainer})"
+          current_started_at="$(docker_field '{{.State.StartedAt}}' ${aioBorgContainer})"
+          if [[ -n "$current_id" && ("$current_id" != "$previous_id" || "$current_started_at" != "$previous_started_at") ]]; then
             break
           fi
-          if (( $(date +%s) >= deadline )); then
-            die "AIO $operation did not start within $aio_operation_timeout seconds"
-          fi
+          (( $(date +%s) >= deadline )) && die "AIO $operation did not start within $aio_operation_timeout seconds"
           sleep 5
         done
 
         while :; do
-          state="$(docker inspect --format '{{.State.Status}}' "$aio_borg_container" 2>/dev/null || true)"
+          state="$(docker_field '{{.State.Status}}' ${aioBorgContainer})"
           case "$state" in
             exited)
-              exit_code="$(docker inspect --format '{{.State.ExitCode}}' "$aio_borg_container")"
-              if [[ "$exit_code" != "0" ]]; then
-                die "AIO $operation failed (Borg container exit code $exit_code)"
-              fi
+              exit_code="$(docker inspect --format '{{.State.ExitCode}}' ${aioBorgContainer})"
+              [[ "$exit_code" == "0" ]] || die "AIO $operation failed (Borg container exit code $exit_code)"
               return 0
               ;;
             created|running|restarting)
-              if (( $(date +%s) >= deadline )); then
-                die "AIO $operation did not finish within $aio_operation_timeout seconds"
-              fi
+              (( $(date +%s) >= deadline )) && die "AIO $operation did not finish within $aio_operation_timeout seconds"
               sleep 30
               ;;
             *)
@@ -428,31 +368,21 @@ let
       }
 
       run_aio_operation() {
-        local operation="$1"
-        local previous_id
-        local previous_started_at
-        local deadline
+        local operation="$1" previous_id previous_started_at deadline
         local -a trigger_environment
 
-        # AIO's supported trigger does not make the Borg container's exit code
-        # the trigger's exit code, and the check path is asynchronous. Treat
-        # the child container transition and exit code as the result boundary.
-        # See https://github.com/nextcloud/all-in-one/blob/main/Containers/mastercontainer/daily-backup.sh
-        if ! docker inspect "$aio_master_container" >/dev/null 2>&1; then
-          die "AIO mastercontainer is missing"
-        fi
-        if [[ "$(docker inspect --format '{{.State.Running}}' "$aio_master_container")" != "true" ]]; then
+        # AIO's trigger doesn't surface the Borg child's exit code and check is
+        # asynchronous; wait on the child container transition and exit code.
+        docker inspect ${aioMasterContainer} >/dev/null 2>&1 || die "AIO mastercontainer is missing"
+        [[ "$(docker_field '{{.State.Running}}' ${aioMasterContainer})" == "true" ]] ||
           die "AIO mastercontainer is not running"
-        fi
-        if docker exec "$aio_master_container" test -e /mnt/docker-aio-config/data/daily_backup_time >/dev/null 2>&1; then
+        docker exec ${aioMasterContainer} test -e /mnt/docker-aio-config/data/daily_backup_time >/dev/null 2>&1 &&
           die "disable AIO's native daily schedule before using this timer"
-        fi
-        if docker exec "$aio_master_container" test -e /mnt/docker-aio-config/data/daily_backup_running >/dev/null 2>&1; then
+        docker exec ${aioMasterContainer} test -e /mnt/docker-aio-config/data/daily_backup_running >/dev/null 2>&1 &&
           die "another AIO backup operation is already running"
-        fi
 
-        previous_id="$(docker inspect --format '{{.Id}}' "$aio_borg_container" 2>/dev/null || true)"
-        previous_started_at="$(docker inspect --format '{{.State.StartedAt}}' "$aio_borg_container" 2>/dev/null || true)"
+        previous_id="$(docker_field '{{.Id}}' ${aioBorgContainer})"
+        previous_started_at="$(docker_field '{{.State.StartedAt}}' ${aioBorgContainer})"
         deadline=$(($(date +%s) + aio_operation_timeout))
         if [[ "$operation" == "backup" ]]; then
           trigger_environment=(--env DAILY_BACKUP=1 --env START_CONTAINERS=1)
@@ -460,42 +390,34 @@ let
           trigger_environment=(--env CHECK_BACKUP=1)
         fi
 
-        if ! timeout --foreground --kill-after=1m "$aio_operation_timeout" \
-          docker exec "''${trigger_environment[@]}" "$aio_master_container" /daily-backup.sh; then
+        timeout --foreground --kill-after=1m "$aio_operation_timeout" \
+          docker exec "''${trigger_environment[@]}" ${aioMasterContainer} /daily-backup.sh ||
           die "AIO $operation trigger failed or exceeded $aio_operation_timeout seconds"
-        fi
         wait_for_aio_borg "$previous_id" "$previous_started_at" "$operation" "$deadline"
       }
 
       run_aio_operation backup
       run_aio_operation check
 
-      if [[ -e "$aio_pause_marker" ]]; then
-        die "AIO pause marker already exists"
-      fi
+      [[ ! -e "$aio_pause_marker" ]] || die "AIO pause marker already exists"
       : >"$aio_pause_marker"
-      if ! docker pause "$aio_master_container" >/dev/null; then
+      if ! docker pause ${aioMasterContainer} >/dev/null; then
         rm -f -- "$aio_pause_marker"
         die "could not pause AIO before repository replication"
       fi
 
-      if [[ "$(docker inspect --format '{{.State.Paused}}' "$aio_master_container")" != "true" ]]; then
+      [[ "$(docker_field '{{.State.Paused}}' ${aioMasterContainer})" == "true" ]] ||
         die "AIO mastercontainer did not remain paused"
-      fi
-      if [[ "$(docker inspect --format '{{.State.Status}}' "$aio_borg_container" 2>/dev/null || true)" != "exited" ]]; then
+      [[ "$(docker_field '{{.State.Status}}' ${aioBorgContainer})" == "exited" ]] ||
         die "AIO Borg container is active after its check"
-      fi
-      if docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$aio_borg_container" |
+      if docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' ${aioBorgContainer} |
         grep -Eq '^BORG_REMOTE_REPO=.+$'; then
         die "AIO is configured with a remote Borg repository"
       fi
-      actual_backup_directory="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/mnt/borgbackup"}}{{.Source}}{{end}}{{end}}' "$aio_borg_container")"
-      if [[ "$actual_backup_directory" != "$aio_backup_directory" ]]; then
+      actual_backup_directory="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/mnt/borgbackup"}}{{.Source}}{{end}}{{end}}' ${aioBorgContainer})"
+      [[ "$actual_backup_directory" == "$aio_backup_directory" ]] ||
         die "AIO Borg mount is $actual_backup_directory, expected $aio_backup_directory"
-      fi
-      if [[ ! -f "$aio_repository/config" ]]; then
-        die "AIO Borg repository is unavailable at $aio_repository"
-      fi
+      [[ -f "$aio_repository/config" ]] || die "AIO Borg repository is unavailable at $aio_repository"
 
       printf 'homestation backup: AIO Borg repository is ready for replication\n' >&2
     '';
@@ -503,10 +425,10 @@ let
 
   cleanupScript = pkgs.writeShellApplication {
     name = "homestation-backup-cleanup";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.docker
-      pkgs.systemd
+    runtimeInputs = with pkgs; [
+      coreutils
+      docker
+      systemd
     ];
     text = ''
       stage_dir=${escapeShellArg localBackupStagingDirectory}
@@ -515,17 +437,18 @@ let
       cleanup_status=0
 
       set +e
+      ${dockerFieldFn}
       if [[ -e "$aio_pause_marker" ]]; then
         unpaused=false
-        if ! docker inspect nextcloud-aio-mastercontainer >/dev/null 2>&1; then
+        if ! docker inspect ${aioMasterContainer} >/dev/null 2>&1; then
           printf 'homestation backup: AIO mastercontainer disappeared while paused\n' >&2
           cleanup_status=1
-        elif [[ "$(docker inspect --format '{{.State.Paused}}' nextcloud-aio-mastercontainer)" != "true" ]]; then
+        elif [[ "$(docker_field '{{.State.Paused}}' ${aioMasterContainer})" != "true" ]]; then
           printf 'homestation backup: AIO mastercontainer was not paused during cleanup\n' >&2
           cleanup_status=1
         else
           for ((attempt = 1; attempt <= 3; attempt++)); do
-            if docker unpause nextcloud-aio-mastercontainer >/dev/null; then
+            if docker unpause ${aioMasterContainer} >/dev/null; then
               unpaused=true
               printf 'homestation backup: AIO mastercontainer unpaused\n' >&2
               break
@@ -563,18 +486,11 @@ let
     '';
   };
 
-  stageFilesScript = pkgs.writeShellApplication {
-    name = "homestation-backup-files";
-    text = ''
-      printf '%s\n' ${escapeShellArg localBackupStagingDirectory}
-    '';
-  };
-
   offsiteMirrorScript = pkgs.writeShellApplication {
     name = "homestation-offsite-mirror";
-    runtimeInputs = [
-      pkgs.docker
-      pkgs.rclone
+    runtimeInputs = with pkgs; [
+      docker
+      rclone
     ];
     text = ''
       aio_repository=${escapeShellArg nextcloudAioRepository}
@@ -586,20 +502,8 @@ let
         printf 'homestation offsite backup: %s\n' "$*" >&2
         exit 1
       }
-
-      if [[ ! -e "$aio_pause_marker" ]]; then
-        die "AIO pause is not owned by the local backup run"
-      fi
-      if [[ "$(docker inspect --format '{{.State.Paused}}' nextcloud-aio-mastercontainer 2>/dev/null || true)" != "true" ]]; then
-        die "AIO mastercontainer is not paused"
-      fi
-      if [[ "$(docker inspect --format '{{.State.Status}}' nextcloud-aio-borgbackup 2>/dev/null || true)" != "exited" ]]; then
-        die "AIO Borg container is active"
-      fi
-      if [[ ! -f "$aio_repository/config" ]]; then
-        die "local AIO Borg repository is unavailable"
-      fi
-
+      ${dockerFieldFn}
+      ${assertAioPausedForReplication}
       printf 'homestation offsite backup: mirroring AIO Borg repository\n' >&2
       rclone --config "$rclone_config" sync "$aio_repository" "$remote_aio_repository"
       rclone --config "$rclone_config" lsf "$remote_aio_repository/config" >/dev/null
@@ -608,12 +512,12 @@ let
 
   offsitePrepareScript = pkgs.writeShellApplication {
     name = "homestation-offsite-prepare";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.docker
-      pkgs.rclone
-      pkgs.restic
-      pkgs.systemd
+    runtimeInputs = with pkgs; [
+      coreutils
+      docker
+      rclone
+      restic
+      systemd
     ];
     text = ''
       local_repository=${escapeShellArg localResticRepository}
@@ -630,41 +534,23 @@ let
         printf 'homestation offsite backup: %s\n' "$*" >&2
         exit 1
       }
-
+      ${dockerFieldFn}
       # Seed only when absent: the live copy holds the newest rotated token.
       if [[ ! -s "$rclone_config" ]]; then
-        if [[ ! -r "$rclone_config_seed" ]]; then
-          die "the OneDrive rclone seed config is unavailable"
-        fi
+        [[ -r "$rclone_config_seed" ]] || die "the OneDrive rclone seed config is unavailable"
         printf 'homestation offsite backup: seeding the persistent rclone config from sops\n' >&2
         install -D -m 0600 -- "$rclone_config_seed" "$rclone_config"
       fi
 
-      if [[ ! -e "$aio_pause_marker" ]]; then
-        die "AIO pause is not owned by the local backup run"
-      fi
       local_state="$(systemctl show --property=ActiveState --value restic-backups-local.service)"
-      if [[ "$local_state" != "active" && "$local_state" != "activating" ]]; then
+      [[ "$local_state" == "active" || "$local_state" == "activating" ]] ||
         die "the local backup service is not active"
-      fi
-      if [[ "$(docker inspect --format '{{.State.Paused}}' nextcloud-aio-mastercontainer 2>/dev/null || true)" != "true" ]]; then
-        die "AIO mastercontainer is not paused"
-      fi
-      if [[ "$(docker inspect --format '{{.State.Status}}' nextcloud-aio-borgbackup 2>/dev/null || true)" != "exited" ]]; then
-        die "AIO Borg container is active"
-      fi
-      if [[ ! -f "$aio_repository/config" ]]; then
-        die "local AIO Borg repository is unavailable"
-      fi
-      if ! restic --repo "$local_repository" --password-file "$local_password_file" cat config >/dev/null 2>&1; then
+      ${assertAioPausedForReplication}
+      restic --repo "$local_repository" --password-file "$local_password_file" cat config >/dev/null 2>&1 ||
         die "local Restic repository is unavailable"
-      fi
-      if [[ ! -r "$remote_password_file" || ! -r "$rclone_config" ]]; then
-        die "offsite secret is unavailable"
-      fi
-      if ! rclone --config "$rclone_config" lsd "$remote_name:" >/dev/null; then
+      [[ -r "$remote_password_file" && -r "$rclone_config" ]] || die "offsite secret is unavailable"
+      rclone --config "$rclone_config" lsd "$remote_name:" >/dev/null ||
         die "OneDrive rclone remote $remote_name is unavailable"
-      fi
       export RCLONE_CONFIG="$rclone_config"
 
       if ! restic --repo "$remote_repository" --password-file "$remote_password_file" cat config >/dev/null 2>&1; then
@@ -674,20 +560,22 @@ let
 
       printf 'homestation offsite backup: copying Restic snapshots\n' >&2
       restic \
-        --repo "$remote_repository" \
-        --password-file "$remote_password_file" \
-        --from-repo "$local_repository" \
-        --from-password-file "$local_password_file" \
+        --repo "$remote_repository" --password-file "$remote_password_file" \
+        --from-repo "$local_repository" --from-password-file "$local_password_file" \
         copy
     '';
   };
 
-  retentionOptions = [
-    "--tag local-application"
-    "--keep-daily ${toString retention.daily}"
-    "--keep-weekly ${toString retention.weekly}"
-    "--keep-monthly ${toString retention.monthly}"
-  ];
+  dockerUnitDeps = {
+    after = [
+      "docker.service"
+      "docker.socket"
+    ];
+    requires = [
+      "docker.service"
+      "docker.socket"
+    ];
+  };
 in
 {
   services.restic.backups = {
@@ -695,8 +583,7 @@ in
       repository = localResticRepository;
       passwordFile = localResticPassword;
       initialize = true;
-      paths = directPaths;
-      dynamicFilesFrom = "${stageFilesScript}/bin/homestation-backup-files";
+      paths = directPaths ++ [ localBackupStagingDirectory ];
       backupPrepareCommand = "${prepareScript}/bin/homestation-backup-prepare";
       backupCleanupCommand = "${cleanupScript}/bin/homestation-backup-cleanup";
       extraBackupArgs = [
@@ -704,7 +591,12 @@ in
         "--exclude-caches"
         "--tag local-application"
       ];
-      pruneOpts = retentionOptions;
+      pruneOpts = [
+        "--tag local-application"
+        "--keep-daily 7"
+        "--keep-weekly 4"
+        "--keep-monthly 12"
+      ];
       runCheck = true;
       progressFps = resticProgressFps;
       timerConfig = {
@@ -725,51 +617,36 @@ in
     };
   };
 
-  systemd.services."restic-backups-local" = {
-    after = [
-      "docker.service"
-      "docker.socket"
-    ];
-    requires = [
-      "docker.service"
-      "docker.socket"
-    ];
-    unitConfig.RequiresMountsFor = [
-      "/mnt/backup"
-      localBackupStagingDirectory
-      localResticRepository
-      nextcloudAioRepository
-    ];
-    serviceConfig = {
-      TimeoutStartSec = "24h";
-      ExecStartPost = "${pkgs.systemd}/bin/systemctl start --wait restic-backups-offsite.service";
-    };
-  };
-
-  systemd.services."restic-backups-offsite" = {
-    after = [
-      "docker.service"
-      "docker.socket"
-    ];
-    requires = [
-      "docker.service"
-      "docker.socket"
-    ];
-    path = [ pkgs.rclone ];
-    unitConfig = {
-      ConditionPathExists = aioPauseMarker;
-      RequiresMountsFor = [
+  systemd.services = {
+    "restic-backups-local" = dockerUnitDeps // {
+      unitConfig.RequiresMountsFor = [
         "/mnt/backup"
+        localBackupStagingDirectory
         localResticRepository
         nextcloudAioRepository
       ];
+      serviceConfig = {
+        TimeoutStartSec = "24h";
+        ExecStartPost = "${pkgs.systemd}/bin/systemctl start --wait restic-backups-offsite.service";
+      };
     };
-    serviceConfig = {
-      TimeoutStartSec = "24h";
-      ExecStartPost = "${offsiteMirrorScript}/bin/homestation-offsite-mirror";
-      # Holds the persistent rclone config (see oneDriveRcloneConfig).
-      StateDirectory = offsiteStateDirectory;
-      StateDirectoryMode = "0700";
+
+    "restic-backups-offsite" = dockerUnitDeps // {
+      path = [ pkgs.rclone ];
+      unitConfig = {
+        ConditionPathExists = aioPauseMarker;
+        RequiresMountsFor = [
+          "/mnt/backup"
+          localResticRepository
+          nextcloudAioRepository
+        ];
+      };
+      serviceConfig = {
+        TimeoutStartSec = "24h";
+        ExecStartPost = "${offsiteMirrorScript}/bin/homestation-offsite-mirror";
+        StateDirectory = offsiteStateDirectory;
+        StateDirectoryMode = "0700";
+      };
     };
   };
 }
