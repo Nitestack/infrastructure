@@ -116,6 +116,12 @@ in
 
   appUrl = app: "https://${effectiveHost app}";
 
+  renderTemplate =
+    file: replacements:
+    lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
+      builtins.readFile file
+    );
+
   mkProxyHost = name: host: upstream: extra: ''
     @${name} host ${host}
     handle @${name} {

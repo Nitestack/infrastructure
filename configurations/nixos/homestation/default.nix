@@ -20,7 +20,6 @@ in
     self.nixosModules.bare-metal-only
     self.nixosModules.homelab
     self.nixosModules.loom
-    ./rendered-files.nix
     ./sops.nix
     ./backup.nix
     ./cockpit.nix

@@ -9,9 +9,8 @@ let
   renderedConfigPath = config.sops.templates.${renderedConfigName}.path;
 in
 {
-  homestation.renderedFiles.${renderedConfigName} = {
-    source = ./config.yaml;
-    replacements = {
+  sops.templates.${renderedConfigName} = {
+    content = cfg.lib.renderTemplate ./config.yaml {
       "@LASTFM_KEY@" = config.sops.placeholder."beets/lastfm-key";
     };
     owner = username;

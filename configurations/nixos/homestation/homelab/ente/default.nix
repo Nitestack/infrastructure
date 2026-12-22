@@ -9,17 +9,14 @@ let
   enteApiHost = "ente.${cfg.domain}";
 in
 {
-  homestation.renderedFiles.${renderedMuseumConfigName} = {
-    source = ./museum.yml;
-    replacements = {
-      "@JWT_SECRET@" = config.sops.placeholder."ente/jwt-secret";
-      "@POSTGRES_PASSWORD@" = config.sops.placeholder."ente/db-password";
-      "@SMTP_PASSWORD@" = config.sops.placeholder."smtp/password";
-      "@SMTP_HOST@" = cfg.smtp.host;
-      "@SMTP_PORT@" = toString cfg.smtp.port;
-      "@SMTP_USERNAME@" = cfg.smtp.username;
-      "@SMTP_EMAIL@" = cfg.smtp.from;
-    };
+  sops.templates.${renderedMuseumConfigName}.content = cfg.lib.renderTemplate ./museum.yml {
+    "@JWT_SECRET@" = config.sops.placeholder."ente/jwt-secret";
+    "@POSTGRES_PASSWORD@" = config.sops.placeholder."ente/db-password";
+    "@SMTP_PASSWORD@" = config.sops.placeholder."smtp/password";
+    "@SMTP_HOST@" = cfg.smtp.host;
+    "@SMTP_PORT@" = toString cfg.smtp.port;
+    "@SMTP_USERNAME@" = cfg.smtp.username;
+    "@SMTP_EMAIL@" = cfg.smtp.from;
   };
 
   homelab.caddy.publicExtraHosts =
