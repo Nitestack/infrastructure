@@ -3,84 +3,69 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   flake,
+  lib,
   pkgs,
   ...
 }:
 let
   inherit (flake) inputs;
   inherit (inputs) self;
+  llmPkgs = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 
-  explicitSkillsFromCatalog =
-    source: catalog: rename:
-    builtins.listToAttrs (
-      map (
-        id:
-        let
-          name = rename id;
-        in
-        {
-          inherit name;
-          value = {
-            from = source;
-            path = catalog.${id}.relPath;
-            rename = name;
-          };
-        }
-      ) (builtins.attrNames catalog)
-    );
-
-  # Matt Pocock's skills are organized into category folders (e.g.
-  # `engineering/implement`), so agent-skills discovers them with nested
-  # ids. Codex walks the skills tree recursively and finds them fine, but
-  # Claude Code only looks for `SKILL.md` one level deep (`skills/<name>/`),
-  # so nested skills silently don't show up for it. Flatten them via
-  # `rename` so every agent sees them at the top level.
-  mattPocockSource = {
-    path = inputs.matt-pocock-skills;
-    subdir = "skills";
-  };
-  mattPocockCatalog = inputs.agent-skills.lib.agent-skills.discoverCatalog {
-    matt-pocock-skills = mattPocockSource;
-  };
-  mattPocockExplicitSkills =
-    explicitSkillsFromCatalog "matt-pocock-skills" mattPocockCatalog
-      baseNameOf;
-
-  # Addy's skills refer to shared files in the repository's references/
-  # directory. Keep the repository as the source root, then flatten each skill
-  # for Claude Code's one-level discovery.
-  addyAgentSkillsSource = {
-    path = inputs.addy-agent-skills;
-    filter.nameRegex = "^skills/.*$";
-  };
-  addyAgentSkillsCatalog = inputs.agent-skills.lib.agent-skills.discoverCatalog {
-    addy-agent-skills = addyAgentSkillsSource;
-  };
-  addyAgentSkillsExplicit =
-    explicitSkillsFromCatalog "addy-agent-skills" addyAgentSkillsCatalog
-      baseNameOf;
-
-  # Emil's skills are flat under skills/. Only select prototype specially
-  # because its name conflicts with Matt Pocock's flattened prototype skill.
-  emilSkillsSource = {
-    path = inputs.emil-skills;
-    subdir = "skills";
-  };
-  emilSkillsCatalog = inputs.agent-skills.lib.agent-skills.discoverCatalog {
-    emil-skills = emilSkillsSource;
-  };
-  emilSkillsToEnable = builtins.filter (id: id != "prototype") (builtins.attrNames emilSkillsCatalog);
-  emilPrototypeExplicit = {
-    emil-prototype = {
-      from = "emil-skills";
-      path = emilSkillsCatalog.prototype.relPath;
-      rename = "emil-prototype";
+  skillSources = {
+    # Matt Pocock's skills are grouped in category folders (e.g.
+    # `engineering/implement`). Codex discovers nested skills recursively, but
+    # Claude Code only reads `skills/<name>/SKILL.md`, so flatten via `rename`.
+    matt-pocock-skills = {
+      path = inputs.matt-pocock-skills;
+      subdir = "skills";
+    };
+    # Addy's skills reference shared files in `references/` at the repo root.
+    addy-agent-skills = {
+      path = inputs.addy-agent-skills;
+      filter.nameRegex = "^skills/.*$";
+    };
+    # Emil's skills are flat under skills/; rename `prototype` to avoid
+    # colliding with Matt Pocock's flattened `prototype` skill.
+    emil-skills = {
+      path = inputs.emil-skills;
+      subdir = "skills";
+    };
+    humanizer.path = inputs.humanizer;
+    taste-skill = {
+      path = inputs.taste-skill;
+      subdir = "skills";
     };
   };
 
-  tasteSkillSource = {
-    path = inputs.taste-skill;
-    subdir = "skills";
+  discover =
+    name:
+    inputs.agent-skills.lib.agent-skills.discoverCatalog {
+      ${name} = skillSources.${name};
+    };
+
+  flattenSource =
+    name:
+    lib.mapAttrs' (
+      id: entry:
+      let
+        flat = baseNameOf id;
+      in
+      lib.nameValuePair flat {
+        from = name;
+        path = entry.relPath;
+        rename = flat;
+      }
+    ) (discover name);
+
+  emilCatalog = discover "emil-skills";
+  emilSkillsToEnable = builtins.filter (id: id != "prototype") (builtins.attrNames emilCatalog);
+  emilPrototypeExplicit = {
+    emil-prototype = {
+      from = "emil-skills";
+      path = emilCatalog.prototype.relPath;
+      rename = "emil-prototype";
+    };
   };
 
   aixCodePackage = inputs.aix-code.packages.${pkgs.stdenv.hostPlatform.system}.t3code-full.override {
@@ -100,7 +85,7 @@ in
   programs = {
     claude-code = {
       enable = true;
-      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+      package = llmPkgs.claude-code;
       mutableSettings = true;
       settings = {
         attribution = {
@@ -120,7 +105,7 @@ in
     };
     codex = {
       enable = true;
-      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
+      package = llmPkgs.codex;
       mutableSettings = true;
       settings = {
         check_for_update_on_startup = false;
@@ -146,7 +131,7 @@ in
     };
     antigravity-cli = {
       enable = true;
-      package = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli;
+      package = llmPkgs.antigravity-cli;
       mutableSettings = true;
       settings = {
         showFeedbackSurvey = false;
@@ -161,20 +146,15 @@ in
     };
     agent-skills = {
       enable = true;
-      sources = {
-        addy-agent-skills = addyAgentSkillsSource;
-        emil-skills = emilSkillsSource;
-        humanizer.path = inputs.humanizer;
-        matt-pocock-skills = mattPocockSource;
-        taste-skill = tasteSkillSource;
-      };
+      sources = skillSources;
       skills = {
         enableAll = [
           "humanizer"
           "taste-skill"
         ];
         enable = emilSkillsToEnable;
-        explicit = mattPocockExplicitSkills // addyAgentSkillsExplicit // emilPrototypeExplicit;
+        explicit =
+          flattenSource "matt-pocock-skills" // flattenSource "addy-agent-skills" // emilPrototypeExplicit;
       };
       targets.agents.enable = true;
       targets.claude.enable = true;
