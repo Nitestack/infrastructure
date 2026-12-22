@@ -28,7 +28,12 @@ in
   security.pam.services.sshd.showMotd = lib.mkForce false;
 
   # Services
-  services.tailscale.enable = true;
+  services = {
+    smartd.enable = true;
+    tailscale.enable = true;
+  };
+
+  zramSwap.enable = true;
 
   # Virtualization
   virtualisation.docker = {
