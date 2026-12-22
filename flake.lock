@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796495002,
-        "narHash": "sha256-yheLhlylRHqo9S2JD57Y+n2ismhXglSrdMRD2rzxeWM=",
+        "lastModified": 1797959082,
+        "narHash": "sha256-JrS6J8AYftXcC3wglDUiHvLHvlZoRHj002ouRtaLl6A=",
         "owner": "Nitestack",
         "repo": "agent-playbook",
-        "rev": "659c8cc8f334adfe539a40c7201fa8fa4a5b64e5",
+        "rev": "545ede725462599c37c5fc176878f760cd610897",
         "type": "github"
       },
       "original": {
