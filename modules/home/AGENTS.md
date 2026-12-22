@@ -19,7 +19,7 @@ before editing and evaluate every affected target.
 - `ai.nix` deliberately flattens nested Matt Pocock skill paths for Claude Code
   discovery. Preserve the explicit `rename` mapping when changing skill
   sources; recursive discovery by another client is not enough.
-- `opencode/` owns OpenCode profile merging, model routing, and runtime
+- `opencode/` owns the OpenCode settings, global instructions, and runtime
   credentials.
 
 For host-sensitive changes, run `nix run .#check` and evaluate the exact host

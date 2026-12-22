@@ -45,17 +45,6 @@
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker",
       "autoReplaceStringTemplate": ":{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\""
-    },
-    {
-      "customType": "regex",
-      "description": "Track npm plugins configured for OpenCode",
-      "managerFilePatterns": ["/(^|/)modules/home/opencode/.*\\.nix$/"],
-      "matchStrings": [
-        "(?<depName>@[\\w.-]+/[\\w.-]+|[\\w.-]+)@(?<currentValue>v?\\d+(?:\\.\\d+){1,2}(?:[-+][0-9A-Za-z.-]+)?)"
-      ],
-      "datasourceTemplate": "npm",
-      "versioningTemplate": "npm",
-      "autoReplaceStringTemplate": "{{{depName}}}@{{{newValue}}}"
     }
   ],
   "packageRules": [
