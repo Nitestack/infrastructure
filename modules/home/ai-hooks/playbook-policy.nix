@@ -23,16 +23,35 @@ in
       model = "claude-haiku-5-5";
       effort = [ "high" ];
     }
+    # Top-level t3_thread_launch probes (e.g. Loom reviewer launches): Haiku 5.5 without effort.
+    {
+      role = "default";
+      provider = "claudeAgent";
+      model = "claude-haiku-5-5";
+    }
 
     # Hard tickets (persistence, crash/retry, concurrency, security, install
-    # and update): Opus 5.5 Medium. class = "hard" tells the orchestrator this
+    # and update): Opus 5.6 Medium. class = "hard" tells the orchestrator this
     # is the hard-ticket implementer (owner rule, 2026-12-05).
     {
       role = "implementation";
       provider = "claudeAgent";
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
       effort = [ "medium" ];
       class = "hard";
+    }
+    # Architecture planning / read-only research & hard tests: Opus 5.6 Medium (owner rule, 2026-12-08).
+    {
+      role = "research";
+      provider = "claudeAgent";
+      model = "claude-opus-5-6";
+      effort = [ "medium" ];
+    }
+    {
+      role = "test";
+      provider = "claudeAgent";
+      model = "claude-opus-5-6";
+      effort = [ "medium" ];
     }
 
     # Codex models (GPT-6.2 Sol) only review and sit on councils; they never
@@ -44,9 +63,10 @@ in
       provider = codex-profile;
       model = "gpt-6.2-sol";
       effort = [ "low" ];
+      class = "standard";
     }
 
-    # Council seats: GPT-6.2 Sol High, Opus 5.5 Medium and Gemini 4 Neon
+    # Council seats: GPT-6.2 Sol High, Opus 5.6 Medium and Gemini 4 Neon
     # Medium on Antigravity.
     # At most one Opus at a time is a skill rule; the guard does not count.
     {
@@ -54,18 +74,21 @@ in
       provider = codex-profile;
       model = "gpt-6.2-sol";
       effort = [ "high" ];
+      class = "hard";
     }
     {
       role = "review";
       provider = "claudeAgent";
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
       effort = [ "medium" ];
+      class = "hard";
     }
     {
       role = "review";
       provider = "antigravity";
       model = "gemini-4-neon";
       effort = [ "medium" ];
+      class = "hard";
     }
 
     # Claude subagents (Agent tool): Haiku only.
