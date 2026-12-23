@@ -3,6 +3,7 @@
 # ╰──────────────────────────────────────────────────────────╯
 {
   config,
+  pkgs,
   ...
 }:
 let
@@ -36,6 +37,7 @@ in
         oidcClientId = "f8eef5c4-04c3-45d7-a4de-fe23896c52f3";
       };
       line = {
+        devenv = pkgs.devenv;
         safe = false;
         repos = [ "Nitestack/loom" ];
         runPort = 38260;
