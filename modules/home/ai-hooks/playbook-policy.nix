@@ -54,7 +54,7 @@ in
       effort = [ "medium" ];
     }
 
-    # Codex models (GPT-6.2 Sol) only review and sit on councils; they never
+    # Codex models (GPT-6.2 Sol, GPT-6.3 Astra) only review and sit on councils; they never
     # implement (owner rule, 2026-12-05).
 
     # Reviews: GPT-6.2 Sol Low
@@ -66,14 +66,14 @@ in
       class = "standard";
     }
 
-    # Council seats: GPT-6.2 Sol High, Opus 5.6 Medium and Gemini 4 Neon
-    # Medium on Antigravity.
+    # Council seats and hard-ticket reviews: GPT-6.3 Astra Medium (owner rule,
+    # 2026-12-23), Opus 5.6 Medium and Gemini 4 Neon Medium on Antigravity.
     # At most one Opus at a time is a skill rule; the guard does not count.
     {
       role = "review";
       provider = codex-profile;
-      model = "gpt-6.2-sol";
-      effort = [ "high" ];
+      model = "gpt-6.3-astra";
+      effort = [ "medium" ];
       class = "hard";
     }
     {
