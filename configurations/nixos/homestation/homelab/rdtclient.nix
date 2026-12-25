@@ -6,7 +6,7 @@
     };
 
     services.web = {
-      image = "rogerfar/rdtclient:2.0.143@sha256:68523637d09ec8a120bd272756d58b393448a656b5967bd45622c4891c65ff36";
+      image = "rogerfar/rdtclient:2.0.149@sha256:2036ec68198577a8e71e23efe62e31ebd9f511154e2702aa127a214e6022bdb5";
       port = 6500;
 
       helpers.userIds = true;
