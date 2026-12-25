@@ -6,7 +6,7 @@
     };
 
     services.web = {
-      image = "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066";
+      image = "freshrss/freshrss:1.31.1@sha256:53369190b19f3df7a1eff4fbc950b32fb4adf38562869161ce4d6311c9d00c43";
       port = 80;
 
       helpers.timezone = true;
