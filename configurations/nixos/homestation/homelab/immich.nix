@@ -11,7 +11,7 @@
     };
 
     services.web = {
-      image = "ghcr.io/immich-app/immich-server:v3.4.2@sha256:17eee2e51be12fe7c2d0bc0b5a851c5ffbdf62fca97b975373df7c5d62a13b4b";
+      image = "ghcr.io/immich-app/immich-server:v3.4.3@sha256:ddf4f32a1ad225879015f9889ea86efe2aebc165fa81c8061fce6e31ddbe5d49";
       containerName = "immich_server";
       port = 2283;
 
@@ -47,7 +47,7 @@
     };
 
     services."machine-learning" = {
-      image = "ghcr.io/immich-app/immich-machine-learning:v3.4.1-openvino@sha256:7e4cf37c46c0dd48d240d5b972296b9baa94b48358f068156f219dbaf0d2a843";
+      image = "ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino@sha256:fda2cd784de031f986c23276e683a777a2f374a02d36f651baec9304ec26a63a";
       containerName = "immich_machine_learning";
 
       # Intel UHD 630 acceleration for Smart Search / Facial Recognition.
