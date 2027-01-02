@@ -7,7 +7,7 @@
     };
 
     services.couchdb = {
-      image = "couchdb:3.5.2";
+      image = "couchdb:3.5.4";
       port = 5984;
 
       runtime.user = "5984:5984";
