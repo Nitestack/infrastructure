@@ -31,7 +31,7 @@ in
     };
 
     services.web = {
-      image = "ghcr.io/ente/web:latest@sha256:cf71ce7644bd8b401034fe14c61578cc6cf88ff6250974cc783053e2fb15a915";
+      image = "ghcr.io/ente/web:latest@sha256:cae628b6b9d00b13b2c95999266d760fb4258cf685ec6a0b97623d58418ef799";
       port = 3003;
 
       environment = {
