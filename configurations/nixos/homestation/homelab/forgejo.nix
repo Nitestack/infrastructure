@@ -27,7 +27,7 @@ in
     };
 
     services.web = {
-      image = "codeberg.org/forgejo/forgejo:17.0.2-rootless@sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04";
+      image = "codeberg.org/forgejo/forgejo:17.0.5-rootless@sha256:721c0b67b67233cb5055ecd9203867aeb96a55d6a40b9011636649ee709ca9c9";
       port = 3000;
       ports = [ "${toString sshPort}:2222" ];
       dependsOn.db.condition = "service_healthy";
