@@ -8,7 +8,7 @@ let
   mkAudiomuse =
     serviceType: suffix: extra:
     {
-      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.2@sha256:9b4dae0e9ecc02f7130e9f7b7d2e255db4c3473e2d07da4badc95df4b8833322";
+      image = "ghcr.io/neptunehub/audiomuse-ai:3.8.4@sha256:567ee9eef893c5fe1a3b9a56de1de117d7b50a4c767f55448d609cbfacaac2e4";
       helpers.timezone = true;
       environmentFiles = [ config.sops.templates."audiomuse-ai.env".path ];
       environment = dbEnv // {
